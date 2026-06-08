@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Livewire\PersonalHistoriesV;
+
+use Livewire\Component;
+use App\Models\PersonalHistoryV;
+use App\Models\Patient;
+
+class Update extends Component
+{
+    public $history;
+    public $conclusions;
+    public $patient_id;
+
+    protected $rules = [
+        'conclusions' => 'required|string',
+        'patient_id' => 'required|exists:patients,id'
+    ];
+
+    public function mount($personalHistoryV)
+    {
+        $history = PersonalHistoryV::findOrFail($personalHistoryV);
+        $this->history = $history->id;
+        $this->conclusions = $history->conclusions;
+        $this->patient_id = $history->patient_id;
+    }
+
+    public function update()
+    {
+        $this->validate();
+
+        $history = PersonalHistoryV::findOrFail($this->history);
+        $history->update([
+            'conclusions' => $this->conclusions,
+            'patient_id' => $this->patient_id,
+        ]);
+
+        session()->flash('message', __('Historia personal V actualizada exitosamente.'));
+
+
+        return redirect()->route('clinical-findings.update', $this->patient_id);
+
+
+    }
+
+    public function render()
+    {
+        $patients = Patient::orderBy('first_name')->get();
+        return view('livewire.personal-histories-v.update', ['patients' => $patients]);
+    }
+}

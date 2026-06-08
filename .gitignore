@@ -1,0 +1,49 @@
+# ─── PHP / Composer ───────────────────────────────────────────────
+/.phpunit.cache
+/.phpunit.result.cache
+/.phpactor.json
+/vendor/
+auth.json
+
+# ─── Environment ──────────────────────────────────────────────────
+.env.local
+.env.*.local
+.env.production
+.env.testing
+Homestead.json
+Homestead.yaml
+sail*
+
+# ─── Node / NPM / Vite ────────────────────────────────────────────
+node_modules/
+npm-debug.log
+yarn-error.log
+/public/hot
+/public/build
+
+# ─── Laravel Storage ──────────────────────────────────────────────
+/storage/*.key
+/storage/pail
+/public/storage
+
+# ─── Database (SQLite) ────────────────────────────────────────────
+*.sqlite*
+*.sqlite3*
+database/*.sqlite*
+
+# ─── Logs / Cache / Temp ──────────────────────────────────────────
+*.log
+*.pid
+*.tmp
+*.temp
+coverage/
+.php-cs-fixer.cache
+
+# ─── OS / Editor ──────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.fleet/
+.idea/
+.nova/
+.vscode/
+.zed/

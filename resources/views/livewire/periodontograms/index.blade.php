@@ -1,0 +1,102 @@
+<div>
+    <div class="py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Periodontogramas Digitales</h1>
+                <a href="{{ route('periodontograms.create') }}"
+                   class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                    + Nuevo Periodontograma
+                </a>
+            </div>
+
+            @if (session()->has('message'))
+                <div class="mb-4 p-4 bg-green-100 text-green-700 rounded">{{ session('message') }}</div>
+            @endif
+            @if (session()->has('error'))
+                <div class="mb-4 p-4 bg-red-100 text-red-700 rounded">{{ session('error') }}</div>
+            @endif
+
+            <div class="mb-4">
+                <input wire:model.live.debounce.300ms="search" type="text" placeholder="Buscar por historia PD, cédula o nombre del paciente..."
+                       class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50 dark:bg-gray-700">
+                            <tr>
+                                <th wire:click="sortBy('pd_history')" class="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300 cursor-pointer">Historia PD</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">Paciente</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">Estudiante</th>
+                                <th class="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">Profesor</th>
+                                <th wire:click="sortBy('created_at')" class="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300 cursor-pointer">Creado</th>
+                                <th class="px-4 py-3 text-center font-medium text-gray-600 dark:text-gray-300">Sello</th>
+                                <th class="px-4 py-3 text-center font-medium text-gray-600 dark:text-gray-300">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                            @forelse($periodontograms as $p)
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
+                                    <td class="px-4 py-3">{{ $p->pd_history }}</td>
+                                    <td class="px-4 py-3">{{ $p->patient->first_name ?? '' }} {{ $p->patient->last_name ?? '' }}</td>
+                                    <td class="px-4 py-3">{{ $p->student->name ?? '' }} {{ $p->student->last_name ?? '' }}</td>
+                                    <td class="px-4 py-3">{{ $p->teacher->name ?? '' }} {{ $p->teacher->last_name ?? '' }}</td>
+                                    <td class="px-4 py-3">{{ $p->created_at->format('d/m/Y') }}</td>
+                                    <td class="px-4 py-3 text-center">
+                                        @if($p->teacher_seal)
+                                            <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Sellado</span>
+                                        @else
+                                            <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Pendiente</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex justify-center gap-2">
+                                            <a href="{{ route('periodontograms.show', $p->id) }}"
+                                               class="px-3 py-1 bg-blue-100 text-blue-700 rounded text-xs hover:bg-blue-200">Ver</a>
+                                            <a href="{{ route('periodontograms.update', $p->id) }}"
+                                               class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded text-xs hover:bg-yellow-200">Editar</a>
+                                            @can('delete dental_surgeries')
+                                                <button wire:click="confirmDelete({{ $p->id }})"
+                                                        class="px-3 py-1 bg-red-100 text-red-700 rounded text-xs hover:bg-red-200">Eliminar</button>
+                                            @endcan
+                                            @role('profesor')
+                                                <button wire:click="toggleSeal({{ $p->id }})"
+                                                        class="px-3 py-1 rounded text-xs {{ $p->teacher_seal ? 'bg-orange-100 text-orange-700 hover:bg-orange-200' : 'bg-green-100 text-green-700 hover:bg-green-200' }}">
+                                                    {{ $p->teacher_seal ? 'Quitar Sello' : 'Sellar' }}
+                                                </button>
+                                            @endrole
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="px-4 py-6 text-center text-gray-500">No hay periodontogramas registrados.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                <div class="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
+                    {{ $periodontograms->links() }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Delete Confirmation Modal --}}
+    @if($confirmingDelete)
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md mx-4">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Confirmar Eliminación</h3>
+                <p class="text-gray-600 dark:text-gray-400 mb-6">¿Está seguro de eliminar este periodontograma? Esta acción no se puede deshacer.</p>
+                <div class="flex justify-end gap-3">
+                    <button wire:click="cancelDelete"
+                            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300">Cancelar</button>
+                    <button wire:click="delete({{ $confirmingDelete }})"
+                            class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    @endif
+</div>
