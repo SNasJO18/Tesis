@@ -3,14 +3,18 @@
 namespace App\Livewire\Periodontograms;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 use App\Models\Periodontogram;
 use App\Models\PeriodontalMeasurement;
 use App\Models\Patient;
 use App\Models\User;
+use App\Traits\ResolvesUsers;
 use Illuminate\Support\Facades\Auth;
 
 class Create extends Component
 {
+    use ResolvesUsers;
+
     public $pd_history;
     public $patient_dni;
     public $classification_seibert;
@@ -23,11 +27,25 @@ class Create extends Component
     public $isTeacher = false;
 
     public $measurements = [];
-    public $selectedFace = 'vestibular';
+    public $avg_ps = 0;
+    public $avg_nic = 0;
 
+    #[Locked]
     public $patients = [];
+    #[Locked]
     public $students = [];
+    #[Locked]
     public $teachers = [];
+    #[Locked]
+    public $svgPaths = [];
+    #[Locked]
+    public $teethMeta = [];
+
+    private const TEETH_UPPER = ['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'];
+    private const TEETH_LOWER = ['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'];
+    private const MULTIRADICULAR = ['14','16','17','18','24','26','27','28','36','37','38','46','47','48'];
+    private const FACES = ['vestibular','palatino'];
+    private const SITES = ['mesial','central','distal'];
 
     protected function rules()
     {
@@ -46,36 +64,11 @@ class Create extends Component
             'classification_seibert' => 'nullable|in:Clase I,Clase II,Clase III',
             'biotype_gingival' => 'nullable|in:Delgado,Medio,Grueso',
             'observations' => 'nullable|string',
-            'teacher_user_name' => [
-                $this->isTeacher ? 'nullable' : 'required',
-                function ($attribute, $value, $fail) {
-                    if ($this->isTeacher) return;
-                    $teacher = User::role('profesor')->where(function ($q) use ($value) {
-                        $parts = explode(' ', $value);
-                        foreach ($parts as $part) {
-                            $q->where(function ($sub) use ($part) {
-                                $sub->where('name', 'like', "%{$part}%")->orWhere('last_name', 'like', "%{$part}%");
-                            });
-                        }
-                    })->first();
-                    if (!$teacher) {
-                        $fail('No se encontró un profesor con este nombre o no tiene el rol correcto.');
-                    }
-                },
-            ],
+            'teacher_user_name' => $this->teacherValidationRule(),
         ];
 
         if (!$this->isStudent) {
-            $rules['student_user_dni'] = [
-                'required',
-                'exists:users,dni',
-                function ($attribute, $value, $fail) {
-                    $student = User::where('dni', $value)->role('estudiante')->first();
-                    if (!$student) {
-                        $fail('No se encontró un estudiante con esta cédula o no tiene el rol correcto.');
-                    }
-                },
-            ];
+            $rules['student_user_dni'] = $this->studentValidationRule();
         }
 
         return $rules;
@@ -83,7 +76,9 @@ class Create extends Component
 
     public function mount()
     {
+        $this->buildTeethMeta();
         $this->initializeMeasurements();
+        $this->computeSvgPaths();
 
         $user = Auth::user();
         $this->isStudent = $user && $user->hasRole('estudiante');
@@ -101,88 +96,193 @@ class Create extends Component
         $this->teachers = User::role('profesor')->get(['id', 'name', 'last_name']);
     }
 
-    protected function initializeMeasurements()
+    protected function buildTeethMeta(): void
     {
-        $permanentTeeth = ['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28','48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'];
-        $temporaryTeeth = ['55','54','53','52','51','61','62','63','64','65','85','84','83','82','81','71','72','73','74','75'];
-
-        foreach (array_merge($permanentTeeth, $temporaryTeeth) as $tooth) {
-            $this->measurements[$tooth] = [
-                'ps' => null,
-                'mg' => null,
-                'nic' => null,
-                'ea' => null,
-                'abscess' => false,
-                'fistula' => false,
-                'diastema' => false,
-                'implant' => false,
-                'prosthesis' => false,
-                'extraction' => false,
-                'absent' => false,
-                'mobility' => null,
-                'furcation' => null,
-                'labels' => [],
+        foreach (self::TEETH_UPPER as $i => $tooth) {
+            $this->teethMeta[$tooth] = [
+                'idx' => $i,
+                'x' => $i < 8 ? (140 + $i * 28) : (692 + ($i - 8) * 28),
+                'xCenter' => $i < 8 ? (152 + $i * 28) : (704 + ($i - 8) * 28),
+                'multiradicular' => in_array($tooth, self::MULTIRADICULAR),
+                'isUpper' => true,
+            ];
+        }
+        foreach (self::TEETH_LOWER as $i => $tooth) {
+            $this->teethMeta[$tooth] = [
+                'idx' => $i,
+                'x' => $i < 8 ? (140 + $i * 28) : (692 + ($i - 8) * 28),
+                'xCenter' => $i < 8 ? (152 + $i * 28) : (704 + ($i - 8) * 28),
+                'multiradicular' => in_array($tooth, self::MULTIRADICULAR),
+                'isUpper' => false,
             ];
         }
     }
 
+    protected function initializeMeasurements(): void
+    {
+        $allTeeth = array_merge(self::TEETH_UPPER, self::TEETH_LOWER);
+
+        foreach ($allTeeth as $tooth) {
+            $this->measurements[$tooth] = [
+                'absent' => false,
+                'to_extract' => false,
+                'implant_type' => null,
+                'root_canal_status' => null,
+                'intraradicular_post' => false,
+                'indications' => null,
+                'mobility' => null,
+                'abscess' => false,
+                'fistula' => false,
+                'abrasion' => false,
+                'erosion' => false,
+                'attrition' => false,
+                'fracture' => false,
+                'food_impaction' => false,
+                'malposition' => null,
+                'furca' => null,
+                'seibert_class' => null,
+                'vestibular' => [
+                    'mesial'   => ['mg'=>null, 'ps'=>null, 'nic'=>null, 'ea'=>null],
+                    'central'  => ['mg'=>null, 'ps'=>null, 'nic'=>null, 'ea'=>null],
+                    'distal'   => ['mg'=>null, 'ps'=>null, 'nic'=>null, 'ea'=>null],
+                ],
+                'palatino' => [
+                    'mesial'   => ['mg'=>null, 'ps'=>null, 'nic'=>null, 'ea'=>null],
+                    'central'  => ['mg'=>null, 'ps'=>null, 'nic'=>null, 'ea'=>null],
+                    'distal'   => ['mg'=>null, 'ps'=>null, 'nic'=>null, 'ea'=>null],
+                ],
+            ];
+        }
+    }
+
+    public function computeSvgPaths(): void
+    {
+        $svgPath = function($teeth, $face, $baseY, $pxPerMm, $type) {
+            $points = [];
+            $firstIdx = null;
+            $lastIdx = null;
+            $firstY = null;
+            $lastY = null;
+
+            foreach ($teeth as $i => $tooth) {
+                $data = $this->measurements[$tooth] ?? null;
+                if (!$data || ($data['absent'] ?? false)) continue;
+                $site = $data[$face] ?? null;
+                if (!$site) continue;
+
+                $valMes = is_numeric($site['mesial'][$type] ?? null) ? (float) $site['mesial'][$type] : 0;
+                $valCen = is_numeric($site['central'][$type] ?? null) ? (float) $site['central'][$type] : 0;
+                $valDis = is_numeric($site['distal'][$type] ?? null) ? (float) $site['distal'][$type] : 0;
+                $avg = ($valMes + $valCen + $valDis) / 3;
+
+                $x = ($i < 8 ? (58 + $i * 36) : (356 + ($i - 8) * 36));
+                $y = $baseY;
+                if ($type === 'mg') {
+                    $y = $baseY + ($avg * $pxPerMm);
+                } elseif ($type === 'ps') {
+                    $mgMes = is_numeric($site['mesial']['mg'] ?? null) ? (float) $site['mesial']['mg'] : 0;
+                    $mgCen = is_numeric($site['central']['mg'] ?? null) ? (float) $site['central']['mg'] : 0;
+                    $mgDis = is_numeric($site['distal']['mg'] ?? null) ? (float) $site['distal']['mg'] : 0;
+                    $mgAvg = ($mgMes + $mgCen + $mgDis) / 3;
+                    $y = $baseY + ($mgAvg * $pxPerMm) + ($avg * $pxPerMm);
+                }
+
+                if ($firstIdx === null) {
+                    $firstIdx = $i;
+                    $firstY = $y;
+                }
+                $lastIdx = $i;
+                $lastY = $y;
+                $points[] = "{$x},{$y}";
+            }
+
+            if (empty($points)) return '';
+
+            $extend = 35;
+            $firstX = ($firstIdx < 8 ? (58 + $firstIdx * 36) : (356 + ($firstIdx - 8) * 36)) - $extend;
+            $lastX  = ($lastIdx  < 8 ? (58 + $lastIdx  * 36) : (356 + ($lastIdx  - 8) * 36)) + $extend;
+
+            array_unshift($points, "{$firstX},{$firstY}");
+            $points[] = "{$lastX},{$lastY}";
+
+            return 'M ' . implode(' L ', $points);
+        };
+
+        $this->svgPaths = [
+            'mg_upper_v' => $svgPath(self::TEETH_UPPER, 'vestibular', 110, 3, 'mg'),
+            'ps_upper_v' => $svgPath(self::TEETH_UPPER, 'vestibular', 110, 3, 'ps'),
+            'mg_upper_p' => $svgPath(self::TEETH_UPPER, 'palatino', 110, 3, 'mg'),
+            'ps_upper_p' => $svgPath(self::TEETH_UPPER, 'palatino', 110, 3, 'ps'),
+            'mg_lower_v' => $svgPath(self::TEETH_LOWER, 'vestibular', 110, 3, 'mg'),
+            'ps_lower_v' => $svgPath(self::TEETH_LOWER, 'vestibular', 110, 3, 'ps'),
+            'mg_lower_l' => $svgPath(self::TEETH_LOWER, 'palatino', 110, 3, 'mg'),
+            'ps_lower_l' => $svgPath(self::TEETH_LOWER, 'palatino', 110, 3, 'ps'),
+        ];
+    }
+
+    private const AVG_FIELDS = ['absent', 'to_extract', 'mg', 'ps'];
+
     public function updated($propertyName)
     {
-        if (str_starts_with($propertyName, 'measurements.')) {
-            $parts = explode('.', $propertyName);
-            $tooth = $parts[1];
-            $field = $parts[2] ?? null;
+        if (!str_starts_with($propertyName, 'measurements.')) return;
 
-            if ($field === 'absent' && $this->measurements[$tooth]['absent']) {
-                $this->measurements[$tooth]['ps'] = null;
-                $this->measurements[$tooth]['mg'] = null;
-                $this->measurements[$tooth]['nic'] = null;
-                $this->measurements[$tooth]['ea'] = null;
-                return;
-            }
+        $parts = explode('.', $propertyName);
+        $tooth = $parts[1] ?? null;
+        if (!$tooth) return;
 
-            // Calcular NIC automáticamente: NIC = PS + MG
-            if (in_array($field, ['ps', 'mg'])) {
-                $ps = is_numeric($this->measurements[$tooth]['ps']) ? (float) $this->measurements[$tooth]['ps'] : null;
-                $mg = is_numeric($this->measurements[$tooth]['mg']) ? (float) $this->measurements[$tooth]['mg'] : null;
-                $this->measurements[$tooth]['nic'] = ($ps !== null && $mg !== null) ? round($ps + $mg, 1) : null;
+        $isFlatField = count($parts) === 3;
+        $flatField = $isFlatField ? ($parts[2] ?? null) : null;
+        $cara = $isFlatField ? null : ($parts[2] ?? null);
+        $sitio = $isFlatField ? null : ($parts[3] ?? null);
+        $field = $isFlatField ? $flatField : ($parts[4] ?? null);
+
+        if ($flatField === 'absent' && !empty($this->measurements[$tooth]['absent'])) {
+            $this->measurements[$tooth]['to_extract'] = false;
+        }
+        if ($flatField === 'to_extract' && !empty($this->measurements[$tooth]['to_extract'])) {
+            $this->measurements[$tooth]['absent'] = false;
+        }
+
+        if (in_array($field, ['mg', 'ps']) && in_array($cara, self::FACES) && in_array($sitio, self::SITES)) {
+            $ps = is_numeric($this->measurements[$tooth][$cara][$sitio]['ps'] ?? '') ? (float) $this->measurements[$tooth][$cara][$sitio]['ps'] : null;
+            $mg = is_numeric($this->measurements[$tooth][$cara][$sitio]['mg'] ?? '') ? (float) $this->measurements[$tooth][$cara][$sitio]['mg'] : null;
+            $this->measurements[$tooth][$cara][$sitio]['nic'] = ($ps !== null && $mg !== null) ? round($ps + $mg, 1) : null;
+        }
+
+        $changedField = $flatField ?? $field;
+        if (in_array($changedField, self::AVG_FIELDS)) {
+            $this->calculateAverages();
+            $this->computeSvgPaths();
+        }
+    }
+
+    public function calculateAverages(): void
+    {
+        $totalPS = $totalNIC = $count = 0;
+        foreach ($this->measurements as $data) {
+            if ($data['absent'] ?? false) continue;
+            foreach (self::FACES as $cara) {
+                foreach (self::SITES as $sitio) {
+                    $s = $data[$cara][$sitio] ?? [];
+                    if (!empty($s['ps']) && is_numeric($s['ps'])) {
+                        $totalPS += (float) $s['ps']; $count++;
+                    }
+                    if (!empty($s['nic']) && is_numeric($s['nic'])) {
+                        $totalNIC += (float) $s['nic'];
+                    }
+                }
             }
         }
+        $this->avg_ps = $count > 0 ? round($totalPS / $count, 1) : 0;
+        $this->avg_nic = $count > 0 ? round($totalNIC / $count, 1) : 0;
     }
 
     public function save()
     {
         $this->validate();
 
-        // Calcular NIC para todos los dientes antes de guardar
-        foreach ($this->measurements as $tooth => &$data) {
-            if ($data['absent']) continue;
-            $ps = is_numeric($data['ps']) ? (float) $data['ps'] : null;
-            $mg = is_numeric($data['mg']) ? (float) $data['mg'] : null;
-            $data['nic'] = ($ps !== null && $mg !== null) ? round($ps + $mg, 1) : null;
-        }
-
-        $user = Auth::user();
-
-        if ($this->isStudent) {
-            $student = $user;
-        } else {
-            $student = User::where('dni', $this->student_user_dni)->first();
-        }
-
-        if ($this->isTeacher) {
-            $teacher = $user;
-        } else {
-            $teacher = User::role('profesor')->where(function ($q) {
-                $parts = explode(' ', $this->teacher_user_name);
-                foreach ($parts as $part) {
-                    $q->where(function ($sub) use ($part) {
-                        $sub->where('name', 'like', "%{$part}%")->orWhere('last_name', 'like', "%{$part}%");
-                    });
-                }
-            })->first();
-        }
-
+        $student = $this->resolveStudent();
+        $teacher = $this->resolveTeacher();
         $patient = Patient::where('dni', $this->patient_dni)->first();
 
         $periodontogram = Periodontogram::create([
@@ -197,34 +297,46 @@ class Create extends Component
         ]);
 
         foreach ($this->measurements as $tooth => $data) {
-            if ($data['absent']) continue;
+            $psVals = []; $mgVals = []; $nicVals = []; $eaVals = [];
+            foreach (self::FACES as $cara) {
+                foreach (self::SITES as $sitio) {
+                    $s = $data[$cara][$sitio] ?? [];
+                    if (!empty($s['ps']) && is_numeric($s['ps'])) $psVals[] = (float) $s['ps'];
+                    if (!empty($s['mg']) && is_numeric($s['mg'])) $mgVals[] = (float) $s['mg'];
+                    if (!empty($s['nic']) && is_numeric($s['nic'])) $nicVals[] = (float) $s['nic'];
+                    if (!empty($s['ea']) && is_numeric($s['ea'])) $eaVals[] = (float) $s['ea'];
+                }
+            }
+
             PeriodontalMeasurement::create([
                 'periodontogram_id' => $periodontogram->id,
                 'tooth_number' => $tooth,
-                'ps' => $data['ps'],
-                'mg' => $data['mg'],
-                'nic' => $data['nic'],
-                'ea' => $data['ea'],
+                'ps' => !empty($psVals) ? round(array_sum($psVals)/count($psVals), 1) : null,
+                'mg' => !empty($mgVals) ? round(array_sum($mgVals)/count($mgVals), 1) : null,
+                'nic' => !empty($nicVals) ? round(array_sum($nicVals)/count($nicVals), 1) : null,
+                'ea' => !empty($eaVals) ? round(array_sum($eaVals)/count($eaVals), 1) : null,
+                'implant_type' => $data['implant_type'] ?? null,
+                'abscess' => $data['abscess'] ?? false,
+                'fistula' => $data['fistula'] ?? false,
+                'sites_data' => [
+                    'absent' => $data['absent'] ?? false,
+                    'to_extract' => $data['to_extract'] ?? false,
+                    'root_canal_status' => $data['root_canal_status'] ?? null,
+                    'intraradicular_post' => $data['intraradicular_post'] ?? false,
+                    'indications' => $data['indications'] ?? null,
+                    'mobility' => $data['mobility'] ?? null,
+                    'abrasion' => $data['abrasion'] ?? false,
+                    'erosion' => $data['erosion'] ?? false,
+                    'attrition' => $data['attrition'] ?? false,
+                    'fracture' => $data['fracture'] ?? false,
+                    'food_impaction' => $data['food_impaction'] ?? false,
+                    'malposition' => $data['malposition'] ?? null,
+                    'furca' => $data['furca'] ?? null,
+                    'seibert_class' => $data['seibert_class'] ?? null,
+                    'vestibular' => $data['vestibular'],
+                    'palatino' => $data['palatino'],
+                ],
             ]);
-        }
-
-        $labels = [];
-        foreach ($this->measurements as $tooth => $data) {
-            $toothLabels = [];
-            if ($data['abscess']) $toothLabels[] = 'abscess';
-            if ($data['fistula']) $toothLabels[] = 'fistula';
-            if ($data['diastema']) $toothLabels[] = 'diastema';
-            if ($data['implant']) $toothLabels[] = 'implant';
-            if ($data['prosthesis']) $toothLabels[] = 'prosthesis';
-            if ($data['extraction']) $toothLabels[] = 'extraction';
-            if ($data['mobility']) $toothLabels[] = 'M' . $data['mobility'];
-            if ($data['furcation']) $toothLabels[] = 'F' . $data['furcation'];
-            if (!empty($data['labels'])) $toothLabels = array_merge($toothLabels, $data['labels']);
-            if (!empty($toothLabels)) $labels[$tooth] = $toothLabels;
-        }
-
-        if (!empty($labels)) {
-            $periodontogram->update(['teeth_labels' => $labels]);
         }
 
         session()->flash('message', 'Periodontograma creado exitosamente.');
@@ -233,20 +345,20 @@ class Create extends Component
 
     public function render()
     {
-        $permanentUpper = ['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'];
-        $permanentLower = ['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'];
-        $temporaryUpper = ['55','54','53','52','51','61','62','63','64','65'];
-        $temporaryLower = ['85','84','83','82','81','71','72','73','74','75'];
-        $allTeeth = array_merge($permanentUpper, $permanentLower, $temporaryUpper, $temporaryLower);
+        $upperQ1 = array_slice(self::TEETH_UPPER, 0, 8);
+        $upperQ2 = array_slice(self::TEETH_UPPER, 8, 8);
+        $lowerQ4 = array_slice(self::TEETH_LOWER, 0, 8);
+        $lowerQ3 = array_slice(self::TEETH_LOWER, 8, 8);
 
         return view('livewire.periodontograms.create', [
-            'isStudent' => $this->isStudent,
-            'isTeacher' => $this->isTeacher,
-            'permanentUpper' => $permanentUpper,
-            'permanentLower' => $permanentLower,
-            'temporaryUpper' => $temporaryUpper,
-            'temporaryLower' => $temporaryLower,
-            'allTeeth' => $allTeeth,
+            'permanentUpper' => self::TEETH_UPPER,
+            'permanentLower' => self::TEETH_LOWER,
+            'upperQ1' => $upperQ1,
+            'upperQ2' => $upperQ2,
+            'lowerQ4' => $lowerQ4,
+            'lowerQ3' => $lowerQ3,
+            'upperTableTeeth' => array_merge($upperQ1, ['gap'], $upperQ2),
+            'lowerTableTeeth' => array_merge($lowerQ4, ['gap'], $lowerQ3),
         ]);
     }
 }

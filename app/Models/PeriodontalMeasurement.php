@@ -16,6 +16,10 @@ class PeriodontalMeasurement extends Model
         'mg',
         'nic',
         'ea',
+        'implant_type',
+        'abscess',
+        'fistula',
+        'sites_data',
     ];
 
     protected $casts = [
@@ -23,6 +27,10 @@ class PeriodontalMeasurement extends Model
         'mg' => 'decimal:2',
         'nic' => 'decimal:2',
         'ea' => 'decimal:2',
+        'implant_type' => 'integer',
+        'abscess' => 'boolean',
+        'fistula' => 'boolean',
+        'sites_data' => 'array',
     ];
 
     public function periodontogram()

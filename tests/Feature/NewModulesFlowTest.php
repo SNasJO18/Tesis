@@ -80,7 +80,7 @@ test('estudiante puede crear periodontograma con mediciones', function () {
     expect($periodontogram->teacher_seal)->toBeFalse();
 });
 
-test('periodontograma puede tener mediciones por diente', function () {
+test('periodontograma guarda mediciones con sites_data JSON', function () {
     $periodontogram = Periodontogram::create([
         'pd_history' => 'PD-0002',
         'patient_id' => $this->patient->id,
@@ -88,59 +88,105 @@ test('periodontograma puede tener mediciones por diente', function () {
         'teacher_user_id' => $this->teacher->id,
     ]);
 
-    $m1 = PeriodontalMeasurement::create([
+    $sitesData = [
+        'absent' => false,
+        'to_extract' => false,
+        'implant_type' => 1,
+        'root_canal_status' => 'realizado',
+        'intraradicular_post' => false,
+        'indications' => 's',
+        'mobility' => 2,
+        'abscess' => true,
+        'fistula' => false,
+        'vestibular' => [
+            'mesial'   => ['mg'=>2.0, 'ps'=>4.0, 'nic'=>6.0, 'ea'=>1.0],
+            'central'  => ['mg'=>1.5, 'ps'=>3.0, 'nic'=>4.5, 'ea'=>1.0],
+            'distal'   => ['mg'=>2.0, 'ps'=>4.5, 'nic'=>6.5, 'ea'=>1.0],
+        ],
+        'palatino' => [
+            'mesial'   => ['mg'=>1.0, 'ps'=>2.0, 'nic'=>3.0, 'ea'=>1.0],
+            'central'  => ['mg'=>1.0, 'ps'=>2.5, 'nic'=>3.5, 'ea'=>1.0],
+            'distal'   => ['mg'=>1.0, 'ps'=>2.0, 'nic'=>3.0, 'ea'=>1.0],
+        ],
+    ];
+
+    $m = PeriodontalMeasurement::create([
         'periodontogram_id' => $periodontogram->id,
         'tooth_number' => '16',
-        'ps' => 4.5,
+        'ps' => 4.0,
         'mg' => 2.0,
-        'nic' => 2.5,
+        'nic' => 6.0,
         'ea' => 1.0,
+        'implant_type' => 1,
+        'abscess' => true,
+        'fistula' => false,
+        'sites_data' => $sitesData,
     ]);
 
-    $m2 = PeriodontalMeasurement::create([
-        'periodontogram_id' => $periodontogram->id,
-        'tooth_number' => '26',
-        'ps' => 3.0,
-        'mg' => 1.5,
-        'nic' => 1.5,
-        'ea' => 2.0,
-    ]);
-
-    expect($m1->exists)->toBeTrue();
-    expect($m1->ps)->toEqual(4.5);
-    expect($m2->nic)->toEqual(1.5);
+    expect($m->exists)->toBeTrue();
+    expect($m->implant_type)->toBe(1);
+    expect($m->abscess)->toBeTrue();
+    expect($m->fistula)->toBeFalse();
+    expect($m->sites_data)->toBeArray();
+    expect($m->sites_data['vestibular']['mesial']['ps'])->toEqual(4.0);
+    expect($m->sites_data['indications'])->toBe('s');
+    expect($m->sites_data['mobility'])->toBe(2);
 
     $loaded = Periodontogram::with('measurements')->find($periodontogram->id);
-    expect($loaded->measurements)->toHaveCount(2);
-    expect($loaded->measurements->pluck('tooth_number')->toArray())->toBe(['16', '26']);
+    expect($loaded->measurements)->toHaveCount(1);
 });
 
-test('periodontograma soporta labels y sellos por diente', function () {
+test('periodontograma soporta 3 tipos de implante', function () {
     $periodontogram = Periodontogram::create([
         'pd_history' => 'PD-0003',
         'patient_id' => $this->patient->id,
         'student_user_id' => $this->student->id,
         'teacher_user_id' => $this->teacher->id,
-        'teeth_labels' => [
-            '16' => ['abscess', 'MII'],
-            '26' => ['fistula', 'F1'],
-            '36' => ['implant'],
-        ],
     ]);
 
-    expect($periodontogram->teeth_labels)->toBeArray();
-    expect($periodontogram->teeth_labels['16'])->toContain('abscess');
-    expect($periodontogram->teeth_labels['16'])->toContain('MII');
-    expect($periodontogram->teeth_labels['26'])->toContain('F1');
+    PeriodontalMeasurement::create([
+        'periodontogram_id' => $periodontogram->id,
+        'tooth_number' => '16',
+        'implant_type' => 1,
+    ]);
+    PeriodontalMeasurement::create([
+        'periodontogram_id' => $periodontogram->id,
+        'tooth_number' => '26',
+        'implant_type' => 2,
+    ]);
+    PeriodontalMeasurement::create([
+        'periodontogram_id' => $periodontogram->id,
+        'tooth_number' => '36',
+        'implant_type' => 3,
+    ]);
 
-    $periodontogram->update(['teacher_seal' => true]);
-    $periodontogram->refresh();
-    expect($periodontogram->teacher_seal)->toBeTrue();
+    $loaded = $periodontogram->measurements;
+    expect($loaded->where('tooth_number','16')->first()->implant_type)->toBe(1);
+    expect($loaded->where('tooth_number','26')->first()->implant_type)->toBe(2);
+    expect($loaded->where('tooth_number','36')->first()->implant_type)->toBe(3);
+});
+
+test('periodontograma soporta indicaciones como select', function () {
+    $periodontogram = Periodontogram::create([
+        'pd_history' => 'PD-0004',
+        'patient_id' => $this->patient->id,
+        'student_user_id' => $this->student->id,
+        'teacher_user_id' => $this->teacher->id,
+    ]);
+
+    $m = PeriodontalMeasurement::create([
+        'periodontogram_id' => $periodontogram->id,
+        'tooth_number' => '11',
+        'ps' => 3.0,
+        'sites_data' => ['indications' => 'h'],
+    ]);
+
+    expect($m->sites_data['indications'])->toBe('h');
 });
 
 test('periodontograma se puede eliminar en cascada', function () {
     $periodontogram = Periodontogram::create([
-        'pd_history' => 'PD-0004',
+        'pd_history' => 'PD-0005',
         'patient_id' => $this->patient->id,
         'student_user_id' => $this->student->id,
         'teacher_user_id' => $this->teacher->id,
@@ -150,6 +196,18 @@ test('periodontograma se puede eliminar en cascada', function () {
         'periodontogram_id' => $periodontogram->id,
         'tooth_number' => '11',
         'ps' => 3.0,
+        'sites_data' => [
+            'vestibular' => [
+                'mesial' => ['mg'=>1.0, 'ps'=>3.0, 'nic'=>4.0, 'ea'=>1.0],
+                'central' => ['mg'=>1.0, 'ps'=>3.0, 'nic'=>4.0, 'ea'=>1.0],
+                'distal' => ['mg'=>1.0, 'ps'=>3.0, 'nic'=>4.0, 'ea'=>1.0],
+            ],
+            'palatino' => [
+                'mesial' => ['mg'=>0.5, 'ps'=>2.0, 'nic'=>2.5, 'ea'=>1.0],
+                'central' => ['mg'=>0.5, 'ps'=>2.0, 'nic'=>2.5, 'ea'=>1.0],
+                'distal' => ['mg'=>0.5, 'ps'=>2.0, 'nic'=>2.5, 'ea'=>1.0],
+            ],
+        ],
     ]);
 
     $periodontogramId = $periodontogram->id;
@@ -208,7 +266,6 @@ test('control de placa registra marcas por cara dental', function () {
     expect($tooth->mesial)->toBeTrue();
     expect($tooth->distal)->toBeFalse();
 
-    // Verify surfaces with plaque count = 2 (mesial + vestibular)
     $plaqueSurfaces = ($tooth->mesial ? 1 : 0) + ($tooth->distal ? 1 : 0) + ($tooth->vestibular ? 1 : 0) + ($tooth->lingual_palatal ? 1 : 0);
     expect($plaqueSurfaces)->toBe(2);
 });

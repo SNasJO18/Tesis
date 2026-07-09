@@ -4,7 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
 use App\Livewire\Reports\PatientFilter;
-use App\Http\Controllers\PatientsPdfController;  
+use App\Http\Controllers\PatientsPdfController;
+use App\Livewire\Dashboard\Index as DashboardIndex;
 
 use App\Livewire\DentalSurgeries\Index as DentalSurgeriesIndex;
 use App\Livewire\DentalSurgeries\Create as DentalSurgeriesCreate;
@@ -134,7 +135,7 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::view('dashboard', 'dashboard')
+Route::get('dashboard', DashboardIndex::class)
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 

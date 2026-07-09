@@ -96,13 +96,13 @@
                     </div>
                 </div>
 
-                {{-- ============ ODONTOGRAMA DE PLACA (CUADROS) ============ --}}
+                {{-- ============ ODONTOGRAMA DE PLACA (IMÁGENES) ============ --}}
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
                     <div class="flex flex-col md:flex-row md:items-start md:justify-between mb-4 gap-3">
                         <div>
                             <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Odontograma de Placa Bacteriana</h2>
                             <p class="text-sm text-gray-500 dark:text-gray-400">
-                                Cada diente está dividido en 4 caras (triángulos). Haga clic en cada cara para marcar/desmarcar presencia de placa.
+                                Haga clic en cada cara del diente para marcar/desmarcar presencia de placa.
                             </p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -128,124 +128,115 @@
                             <span class="w-3 h-3 rounded-sm bg-red-500 border border-red-600 inline-block"></span> Con placa
                         </span>
                         <span class="text-gray-400 dark:text-gray-500">|</span>
-                        <span class="text-gray-600 dark:text-gray-400"><strong>V</strong> Vestibular (↑)</span>
-                        <span class="text-gray-600 dark:text-gray-400"><strong>M</strong> Mesial (←)</span>
-                        <span class="text-gray-600 dark:text-gray-400"><strong>D</strong> Distal (→)</span>
-                        <span class="text-gray-600 dark:text-gray-400"><strong>L</strong> Lingual/Palatino (↓)</span>
+                        <span class="text-gray-600 dark:text-gray-400"><strong>M</strong> Mesial</span>
+                        <span class="text-gray-600 dark:text-gray-400"><strong>D</strong> Distal</span>
+                        <span class="text-gray-600 dark:text-gray-400"><strong>V</strong> Vestibular</span>
+                        <span class="text-gray-600 dark:text-gray-400"><strong>P/L</strong> Palatino/Lingual</span>
                     </div>
 
-                    <div class="overflow-x-auto pb-2">
-                        <svg viewBox="0 0 1100 270" class="w-full max-w-5xl mx-auto" xmlns="http://www.w3.org/2000/svg" style="min-width: 700px;">
-                            <defs>
-                                <style>
-                                    .face { cursor: pointer; transition: all 0.12s ease; }
-                                    .face:hover { filter: brightness(0.88); }
-                                    .arch-lbl { font-size: 12px; font-weight: 700; letter-spacing: 1px; fill: #475569; }
-                                    .quad-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
-                                    .side-lbl { font-size: 10px; font-weight: 600; fill: #94a3b8; }
-                                    .tooth-num { font-size: 9px; fill: #64748b; font-weight: 600; }
-                                    .face-letter { font-size: 7px; fill: #94a3b8; pointer-events: none; font-weight: 600; }
-                                </style>
-                            </defs>
+                    <style>
+                        .pc-card { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
+                        .pc-num { font-size: 9px; color: #64748b; font-weight: 600; margin-top: 1px; }
+                        .pc-arch-lbl { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #475569; }
+                        .pc-quad-lbl { font-size: 9px; font-weight: 600; }
+                    </style>
 
-                            <rect x="0" y="0" width="1100" height="270" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-                            <line x1="550" y1="22" x2="550" y2="248" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                            <line x1="30" y1="135" x2="1070" y2="135" stroke="#94a3b8" stroke-width="1.5"/>
+                    @php
+                        $imgPath = function($tooth, $face) {
+                            $n = (int)$tooth;
+                            $upper = ($n >= 11 && $n <= 18) || ($n >= 21 && $n <= 28);
+                            if ($upper) {
+                                return $face === 'vestibular'
+                                    ? "/dientes/DIENTES/Superiores/SV{$tooth}.png"
+                                    : "/dientes/DIENTES/Superiores/SP{$tooth}.png";
+                            }
+                            return $face === 'vestibular'
+                                ? "/dientes/DIENTES/Inferiores/IV{$tooth}.png"
+                                : "/dientes/DIENTES/Inferiores/IL{$tooth}.png";
+                        };
 
-                            <text x="275" y="14" text-anchor="middle" class="side-lbl">DERECHA</text>
-                            <text x="825" y="14" text-anchor="middle" class="side-lbl">IZQUIERDA</text>
-                            <text x="275" y="266" text-anchor="middle" class="side-lbl">IZQUIERDA</text>
-                            <text x="825" y="266" text-anchor="middle" class="side-lbl">DERECHA</text>
+                        $svgTooth = function($tooth, $states, $type, $prefix) {
+                            $map = ['clean'=>'rgba(16,185,129,0.10)','plaque'=>'rgba(239,68,68,0.42)','bleeding'=>'rgba(59,130,246,0.42)'];
+                            $mC = $map[$states['mesial'] ? $type : 'clean'];
+                            $dC = $map[$states['distal'] ? $type : 'clean'];
+                            $vC = $map[$states['vestibular'] ? $type : 'clean'];
+                            $lC = $map[$states['lingual_palatal'] ? $type : 'clean'];
 
-                            <text x="550" y="30" text-anchor="middle" class="arch-lbl">MAXILAR SUPERIOR</text>
-                            <text x="275" y="44" text-anchor="middle" class="quad-lbl" fill="#6366f1">Cuadrante 1 (Sup. Der.)</text>
-                            <text x="825" y="44" text-anchor="middle" class="quad-lbl" fill="#8b5cf6">Cuadrante 2 (Sup. Izq.)</text>
+                            $h = '<svg width="56" height="56" viewBox="0 0 56 56" style="border-radius:4px; border:1.5px solid #cbd5e1; flex-shrink:0; margin-bottom:2px; cursor:pointer;">';
+                            $h .= '<polygon points="0,0 56,0 28,28" fill="'.$vC.'" stroke="#64748b" stroke-width="0.8" wire:click="'.$prefix.'(\''.$tooth.'\', \'vestibular\')" style="cursor:pointer;" />';
+                            $h .= '<text x="28" y="12" text-anchor="middle" font-size="8" fill="#64748b" font-weight="700" pointer-events="none">V</text>';
+                            $h .= '<polygon points="56,0 56,56 28,28" fill="'.$dC.'" stroke="#64748b" stroke-width="0.8" wire:click="'.$prefix.'(\''.$tooth.'\', \'distal\')" style="cursor:pointer;" />';
+                            $h .= '<text x="46" y="32" text-anchor="middle" font-size="8" fill="#64748b" font-weight="700" pointer-events="none">D</text>';
+                            $h .= '<polygon points="56,56 0,56 28,28" fill="'.$lC.'" stroke="#64748b" stroke-width="0.8" wire:click="'.$prefix.'(\''.$tooth.'\', \'lingual_palatal\')" style="cursor:pointer;" />';
+                            $h .= '<text x="28" y="52" text-anchor="middle" font-size="8" fill="#64748b" font-weight="700" pointer-events="none">L</text>';
+                            $h .= '<polygon points="0,56 0,0 28,28" fill="'.$mC.'" stroke="#64748b" stroke-width="0.8" wire:click="'.$prefix.'(\''.$tooth.'\', \'mesial\')" style="cursor:pointer;" />';
+                            $h .= '<text x="10" y="32" text-anchor="middle" font-size="8" fill="#64748b" font-weight="700" pointer-events="none">M</text>';
+                            $h .= '</svg>';
+                            return $h;
+                        };
 
-                            @php
-                                $w = 34; $h = 44;
-                                $renderTooth = function($x, $y, $tooth, $teeth, $w, $h) {
-                                    $td = $teeth[$tooth] ?? ['mesial'=>false,'distal'=>false,'vestibular'=>false,'lingual_palatal'=>false];
-                                    $cx = $x + $w/2; $cy = $y + $h/2;
-                                    $clean = ['fill' => '#d1fae5', 'stroke' => '#6ee7b7'];
-                                    $plaque = ['fill' => '#ef4444', 'stroke' => '#dc2626'];
+                        $renderToothCard = function($tooth, $teeth) use ($svgTooth) {
+                            $states = $teeth[$tooth] ?? ['mesial'=>false,'distal'=>false,'vestibular'=>false,'lingual_palatal'=>false];
+                            $h = '<div class="pc-card">';
+                            $h .= $svgTooth($tooth, $states, 'plaque', 'toggleToothFace');
+                            $h .= '<div class="pc-num">'.$tooth.'</div>';
+                            $h .= '</div>';
+                            return $h;
+                        };
 
-                                    $v = $td['vestibular'] ? $plaque : $clean;
-                                    $m = $td['mesial']     ? $plaque : $clean;
-                                    $d = $td['distal']     ? $plaque : $clean;
-                                    $l = $td['lingual_palatal'] ? $plaque : $clean;
+                        $renderBleedingCard = function($tooth, $bleeding) use ($svgTooth) {
+                            $states = $bleeding[$tooth] ?? ['mesial'=>false,'distal'=>false,'vestibular'=>false,'lingual_palatal'=>false];
+                            $h = '<div class="pc-card">';
+                            $h .= $svgTooth($tooth, $states, 'bleeding', 'toggleBleedingFace');
+                            $h .= '<div class="pc-num">'.$tooth.'</div>';
+                            $h .= '</div>';
+                            return $h;
+                        };
+                    @endphp
 
-                                    $svg  = '<rect x="'.$x.'" y="'.$y.'" width="'.$w.'" height="'.$h.'" rx="3" fill="white" stroke="#94a3b8" stroke-width="0.8"/>';
-                                    $svg .= '<polygon class="face" points="'.$x.','.$y.' '.($x+$w).','.$y.' '.$cx.','.$cy.'" fill="'.$v['fill'].'" stroke="'.$v['stroke'].'" stroke-width="0.5" wire:click="toggleToothFace(\''.$tooth.'\', \'vestibular\')"><title>'.$tooth.' · Vestibular</title></polygon>';
-                                    $svg .= '<polygon class="face" points="'.($x+$w).','.$y.' '.($x+$w).','.($y+$h).' '.$cx.','.$cy.'" fill="'.$d['fill'].'" stroke="'.$d['stroke'].'" stroke-width="0.5" wire:click="toggleToothFace(\''.$tooth.'\', \'distal\')"><title>'.$tooth.' · Distal</title></polygon>';
-                                    $svg .= '<polygon class="face" points="'.($x+$w).','.($y+$h).' '.$x.','.($y+$h).' '.$cx.','.$cy.'" fill="'.$l['fill'].'" stroke="'.$l['stroke'].'" stroke-width="0.5" wire:click="toggleToothFace(\''.$tooth.'\', \'lingual_palatal\')"><title>'.$tooth.' · Lingual/Palatino</title></polygon>';
-                                    $svg .= '<polygon class="face" points="'.$x.','.($y+$h).' '.$x.','.$y.' '.$cx.','.$cy.'" fill="'.$m['fill'].'" stroke="'.$m['stroke'].'" stroke-width="0.5" wire:click="toggleToothFace(\''.$tooth.'\', \'mesial\')"><title>'.$tooth.' · Mesial</title></polygon>';
-                                    $svg .= '<text x="'.$cx.'" y="'.($y+8).'" text-anchor="middle" class="face-letter">V</text>';
-                                    $svg .= '<text x="'.($x+5).'" y="'.($cy+3).'" text-anchor="middle" class="face-letter">M</text>';
-                                    $svg .= '<text x="'.($x+$w-5).'" y="'.($cy+3).'" text-anchor="middle" class="face-letter">D</text>';
-                                    $svg .= '<text x="'.$cx.'" y="'.($y+$h-3).'" text-anchor="middle" class="face-letter">L</text>';
-                                    $svg .= '<text x="'.$cx.'" y="'.($y+$h+12).'" text-anchor="middle" class="tooth-num">'.$tooth.'</text>';
-                                    return $svg;
-                                };
-                            @endphp
+                            {{-- UPPER ARCH --}}
+                            <div class="mb-3">
+                                <div class="text-center pc-arch-lbl mb-1">MAXILAR SUPERIOR</div>
+                                <div class="flex justify-between px-1">
+                                    <div class="flex gap-1">
+                                        @foreach(['18','17','16','15','14','13','12','11'] as $t)
+                                            {!! $renderToothCard($t, $this->teeth) !!}
+                                        @endforeach
+                                    </div>
+                                    <div class="flex gap-1">
+                                        @foreach(['21','22','23','24','25','26','27','28'] as $t)
+                                            {!! $renderToothCard($t, $this->teeth) !!}
+                                        @endforeach
+                                    </div>
+                                </div>
+                                <div class="flex justify-between px-1 mt-1">
+                                    <div class="pc-quad-lbl text-indigo-500">Cuadrante 1</div>
+                                    <div class="pc-quad-lbl text-purple-500">Cuadrante 2</div>
+                                </div>
+                            </div>
 
-                            {{-- Upper arch (permanent) --}}
-                            @foreach($permanentUpper as $i => $tooth)
-                                @php
-                                    $x = $i < 8 ? (190 + $i * 40) : (590 + ($i - 8) * 40);
-                                    $y = 55;
-                                @endphp
-                                {!! $renderTooth($x, $y, $tooth, $this->teeth, $w, $h) !!}
-                            @endforeach
+                            <div class="border-t-2 border-dashed border-gray-300 dark:border-gray-600 my-3"></div>
 
-                            <text x="550" y="148" text-anchor="middle" class="arch-lbl">MAXILAR INFERIOR</text>
-                            <text x="275" y="162" text-anchor="middle" class="quad-lbl" fill="#059669">Cuadrante 4 (Inf. Der.)</text>
-                            <text x="825" y="162" text-anchor="middle" class="quad-lbl" fill="#0891b2">Cuadrante 3 (Inf. Izq.)</text>
-
-                            {{-- Lower arch (permanent) --}}
-                            @foreach($permanentLower as $i => $tooth)
-                                @php
-                                    $x = $i < 8 ? (190 + $i * 40) : (590 + ($i - 8) * 40);
-                                    $y = 175;
-                                @endphp
-                                {!! $renderTooth($x, $y, $tooth, $this->teeth, $w, $h) !!}
-                            @endforeach
-                        </svg>
-                    </div>
-
-                    {{-- Toggle dientes temporales (opcional) --}}
-                    <div x-data="{ open: false }" class="mt-4">
-                        <button type="button" @click="open = !open"
-                                class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
-                            <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-90': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            <span x-text="open ? 'Ocultar' : 'Mostrar'"></span> dentición temporal (20 dientes)
-                        </button>
-
-                        <div x-show="open" x-cloak x-transition class="mt-3 overflow-x-auto pb-2">
-                            <svg viewBox="0 0 900 200" class="w-full max-w-3xl mx-auto" xmlns="http://www.w3.org/2000/svg" style="min-width: 600px;">
-                                <rect x="0" y="0" width="900" height="200" rx="8" fill="#fffbeb" stroke="#fef3c7" stroke-width="1"/>
-                                <line x1="450" y1="20" x2="450" y2="180" stroke="#fde68a" stroke-width="1" stroke-dasharray="4,4"/>
-                                <line x1="30" y1="100" x2="870" y2="100" stroke="#fbbf24" stroke-width="1"/>
-                                <text x="450" y="14" text-anchor="middle" class="arch-lbl" fill="#92400e">DENTICIÓN TEMPORAL</text>
-
-                                {{-- Temporales superiores --}}
-                                @foreach($temporaryUpper as $i => $tooth)
-                                    @php
-                                        $x = $i < 5 ? (210 + $i * 36) : (490 + ($i - 5) * 36);
-                                        $y = 30;
-                                    @endphp
-                                    {!! $renderTooth($x, $y, $tooth, $this->teeth, 32, 40) !!}
-                                @endforeach
-                                {{-- Temporales inferiores --}}
-                                @foreach($temporaryLower as $i => $tooth)
-                                    @php
-                                        $x = $i < 5 ? (210 + $i * 36) : (490 + ($i - 5) * 36);
-                                        $y = 120;
-                                    @endphp
-                                    {!! $renderTooth($x, $y, $tooth, $this->teeth, 32, 40) !!}
-                                @endforeach
-                            </svg>
-                        </div>
-                    </div>
+                            {{-- LOWER ARCH --}}
+                            <div>
+                                <div class="flex justify-between px-1 mb-1">
+                                    <div class="pc-quad-lbl text-emerald-500">Cuadrante 4</div>
+                                    <div class="pc-quad-lbl text-cyan-500">Cuadrante 3</div>
+                                </div>
+                                <div class="flex justify-between px-1">
+                                    <div class="flex gap-1">
+                                        @foreach(['48','47','46','45','44','43','42','41'] as $t)
+                                            {!! $renderToothCard($t, $this->teeth) !!}
+                                        @endforeach
+                                    </div>
+                                    <div class="flex gap-1">
+                                        @foreach(['31','32','33','34','35','36','37','38'] as $t)
+                                            {!! $renderToothCard($t, $this->teeth) !!}
+                                        @endforeach
+                                    </div>
+                                </div>
+                                <div class="text-center pc-arch-lbl mt-1">MAXILAR INFERIOR</div>
+                            </div>
                 </div>
 
                 {{-- ============ SANGRADO / EXUDADO ============ --}}
@@ -259,49 +250,41 @@
                     </div>
 
                     @if($showBleeding)
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">Marque las caras con sangrado o exudado (mismo patrón cuadrado por diente).</p>
-                    <div class="overflow-x-auto pb-2">
-                        <svg viewBox="0 0 1100 270" class="w-full max-w-5xl mx-auto" xmlns="http://www.w3.org/2000/svg" style="min-width: 700px;">
-                            <rect x="0" y="0" width="1100" height="270" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-                            <line x1="550" y1="22" x2="550" y2="248" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                            <line x1="30" y1="135" x2="1070" y2="135" stroke="#94a3b8" stroke-width="1.5"/>
-
-                            <text x="550" y="30" text-anchor="middle" class="arch-lbl">MAXILAR SUPERIOR</text>
-                            <text x="550" y="148" text-anchor="middle" class="arch-lbl">MAXILAR INFERIOR</text>
-
-                            @php
-                                $renderBleeding = function($x, $y, $tooth, $bleeding, $w, $h) {
-                                    $bd = $bleeding[$tooth] ?? ['mesial'=>false,'distal'=>false,'vestibular'=>false,'lingual_palatal'=>false];
-                                    $cx = $x + $w/2; $cy = $y + $h/2;
-                                    $clean = ['fill' => '#d1fae5', 'stroke' => '#6ee7b7'];
-                                    $bleed = ['fill' => '#ef4444', 'stroke' => '#dc2626'];
-                                    $v = $bd['vestibular'] ? $bleed : $clean;
-                                    $m = $bd['mesial']     ? $bleed : $clean;
-                                    $d = $bd['distal']     ? $bleed : $clean;
-                                    $l = $bd['lingual_palatal'] ? $bleed : $clean;
-                                    $svg  = '<rect x="'.$x.'" y="'.$y.'" width="'.$w.'" height="'.$h.'" rx="3" fill="white" stroke="#94a3b8" stroke-width="0.8"/>';
-                                    $svg .= '<polygon class="face" points="'.$x.','.$y.' '.($x+$w).','.$y.' '.$cx.','.$cy.'" fill="'.$v['fill'].'" stroke="'.$v['stroke'].'" stroke-width="0.5" wire:click="toggleBleedingFace(\''.$tooth.'\', \'vestibular\')"/>';
-                                    $svg .= '<polygon class="face" points="'.($x+$w).','.$y.' '.($x+$w).','.($y+$h).' '.$cx.','.$cy.'" fill="'.$d['fill'].'" stroke="'.$d['stroke'].'" stroke-width="0.5" wire:click="toggleBleedingFace(\''.$tooth.'\', \'distal\')"/>';
-                                    $svg .= '<polygon class="face" points="'.($x+$w).','.($y+$h).' '.$x.','.($y+$h).' '.$cx.','.$cy.'" fill="'.$l['fill'].'" stroke="'.$l['stroke'].'" stroke-width="0.5" wire:click="toggleBleedingFace(\''.$tooth.'\', \'lingual_palatal\')"/>';
-                                    $svg .= '<polygon class="face" points="'.$x.','.($y+$h).' '.$x.','.$y.' '.$cx.','.$cy.'" fill="'.$m['fill'].'" stroke="'.$m['stroke'].'" stroke-width="0.5" wire:click="toggleBleedingFace(\''.$tooth.'\', \'mesial\')"/>';
-                                    $svg .= '<text x="'.$cx.'" y="'.($y+$h+12).'" text-anchor="middle" class="tooth-num">'.$tooth.'</text>';
-                                    return $svg;
-                                };
-                            @endphp
-
-                            @foreach($permanentUpper as $i => $tooth)
-                                @php $x = $i < 8 ? (190 + $i * 40) : (590 + ($i - 8) * 40); @endphp
-                                {!! $renderBleeding($x, 55, $tooth, $this->bleeding, 34, 44) !!}
-                            @endforeach
-                            @foreach($permanentLower as $i => $tooth)
-                                @php $x = $i < 8 ? (190 + $i * 40) : (590 + ($i - 8) * 40); @endphp
-                                {!! $renderBleeding($x, 175, $tooth, $this->bleeding, 34, 44) !!}
-                            @endforeach
-                        </svg>
-                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">Marque las caras con sangrado o exudado.</p>
+                            <div class="mb-3">
+                                <div class="text-center pc-arch-lbl mb-1">MAXILAR SUPERIOR</div>
+                                <div class="flex justify-between px-1">
+                                    <div class="flex gap-1">
+                                        @foreach(['18','17','16','15','14','13','12','11'] as $t)
+                                            {!! $renderBleedingCard($t, $this->bleeding) !!}
+                                        @endforeach
+                                    </div>
+                                    <div class="flex gap-1">
+                                        @foreach(['21','22','23','24','25','26','27','28'] as $t)
+                                            {!! $renderBleedingCard($t, $this->bleeding) !!}
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="border-t-2 border-dashed border-gray-300 dark:border-gray-600 my-3"></div>
+                            <div>
+                                <div class="flex justify-between px-1">
+                                    <div class="flex gap-1">
+                                        @foreach(['48','47','46','45','44','43','42','41'] as $t)
+                                            {!! $renderBleedingCard($t, $this->bleeding) !!}
+                                        @endforeach
+                                    </div>
+                                    <div class="flex gap-1">
+                                        @foreach(['31','32','33','34','35','36','37','38'] as $t)
+                                            {!! $renderBleedingCard($t, $this->bleeding) !!}
+                                        @endforeach
+                                    </div>
+                                </div>
+                                <div class="text-center pc-arch-lbl mt-1">MAXILAR INFERIOR</div>
+                            </div>
                     <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
                         <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-200 border border-emerald-400 inline-block"></span> Sin sangrado</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-red-500 border border-red-600 inline-block"></span> Con sangrado</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-blue-500 border border-blue-600 inline-block"></span> Con sangrado</span>
                     </div>
                     @endif
                 </div>
@@ -326,7 +309,7 @@
         </div>
     </div>
 
-    {{-- Chart.js component (líve binding via Alpine + Livewire) --}}
+    {{-- Chart.js --}}
     <script>
         window.plaqueChartUpdate = function () {
             return {

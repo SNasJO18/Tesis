@@ -1,254 +1,719 @@
+@php
+$toothImgV = function($tooth) {
+    $n = (int)$tooth;
+    $upper = ($n >= 11 && $n <= 18) || ($n >= 21 && $n <= 28);
+    return $upper ? "/dientes/DIENTES/Superiores/SV{$tooth}.png" : "/dientes/DIENTES/Inferiores/IV{$tooth}.png";
+};
+$toothImgL = function($tooth) {
+    $n = (int)$tooth;
+    $upper = ($n >= 11 && $n <= 18) || ($n >= 21 && $n <= 28);
+    return $upper ? "/dientes/DIENTES/Superiores/SP{$tooth}.png" : "/dientes/DIENTES/Inferiores/IL{$tooth}.png";
+};
+$implantImg = function($tooth, $implantType) {
+    if (!$implantType) return null;
+    $colorMap = [1 => 'rojo', 2 => 'verde', 3 => 'gris'];
+    $prefixMap = [1 => 'r_', 2 => 'g_', 3 => ''];
+    $color = $colorMap[$implantType] ?? null;
+    $prefix = $prefixMap[$implantType] ?? '';
+    if (!$color) return null;
+    $n = (int)$tooth;
+    $quadrant = match(true) {
+        $n >= 11 && $n <= 18 => 1,
+        $n >= 21 && $n <= 28 => 2,
+        $n >= 31 && $n <= 38 => 3,
+        $n >= 41 && $n <= 48 => 4,
+        default => 0,
+    };
+    $face = ($n >= 11 && $n <= 28) ? 'p' : 'l';
+    return "/implantes/{$color}/img_implants_{$prefix}{$quadrant}_{$tooth}{$face}.png";
+};
+
+$upperVestibularRows = [
+    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
+    ['type'=>'checkbox','label'=>'AB','field'=>'abrasion'],
+    ['type'=>'checkbox','label'=>'ER','field'=>'erosion'],
+    ['type'=>'checkbox','label'=>'AT','field'=>'attrition'],
+    ['type'=>'checkbox','label'=>'F','field'=>'fracture'],
+    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
+    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
+    ['type'=>'checkbox','label'=>'Empaq','field'=>'food_impaction'],
+    ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
+    ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[1=>'R',2=>'V',3=>'G']],
+    ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'','realizado'=>'R','por_realizar'=>'P','defectuoso'=>'D']],
+    ['type'=>'checkbox','label'=>'Pernos','field'=>'intraradicular_post'],
+    ['type'=>'triple-number','label'=>'EA','field'=>'ea','readonly'=>false],
+    ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
+    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
+    ['type'=>'select-seibert','label'=>'Seibert','field'=>'seibert_class','options'=>[''=>'','SI'=>'SI','SII'=>'SII','SIII'=>'SIII']],
+    ['type'=>'checkboxes-excluyentes','label'=>'','fields'=>['absent'=>'Ausente','to_extract'=>'Extraer']],
+];
+
+$palatinoRows = [
+    ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
+    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
+    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
+];
+
+$lowerVestibularRows = [
+    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
+    ['type'=>'checkbox','label'=>'AB','field'=>'abrasion'],
+    ['type'=>'checkbox','label'=>'ER','field'=>'erosion'],
+    ['type'=>'checkbox','label'=>'AT','field'=>'attrition'],
+    ['type'=>'checkbox','label'=>'F','field'=>'fracture'],
+    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
+    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
+    ['type'=>'checkbox','label'=>'Empaq','field'=>'food_impaction'],
+    ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
+    ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[1=>'R',2=>'V',3=>'G']],
+    ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'','realizado'=>'R','por_realizar'=>'P','defectuoso'=>'D']],
+    ['type'=>'checkbox','label'=>'Pernos','field'=>'intraradicular_post'],
+    ['type'=>'triple-number','label'=>'EA','field'=>'ea','readonly'=>false],
+    ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
+    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
+    ['type'=>'select-seibert','label'=>'Seibert','field'=>'seibert_class','options'=>[''=>'','SI'=>'SI','SII'=>'SII','SIII'=>'SIII']],
+    ['type'=>'checkboxes-excluyentes','label'=>'','fields'=>['absent'=>'Ausente','to_extract'=>'Extraer']],
+];
+
+$lingualRows = [
+    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
+    ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
+    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
+];
+
+$impLabels = [1 => 'R', 2 => 'V', 3 => 'G'];
+$rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
+@endphp
+
 <div>
     <div class="py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center mb-6">
-                <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Periodontograma #{{ $periodontogram->pd_history }}</h1>
-                <div class="flex gap-2">
-                    <a href="{{ route('periodontograms.update', $periodontogram->id) }}"
-                       class="px-4 py-2 bg-yellow-500 text-white rounded-md hover:bg-yellow-600 transition-colors">Editar</a>
-                    <a href="{{ route('periodontograms.index') }}"
-                       class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors">Atrás</a>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Información General</h2>
-                    <dl class="space-y-3">
-                        <div class="flex justify-between">
-                            <dt class="text-gray-500 dark:text-gray-400">Historia PD:</dt>
-                            <dd class="font-medium text-gray-900 dark:text-white">{{ $periodontogram->pd_history }}</dd>
-                        </div>
-                        <div class="flex justify-between">
-                            <dt class="text-gray-500 dark:text-gray-400">Paciente:</dt>
-                            <dd class="font-medium text-gray-900 dark:text-white">{{ $periodontogram->patient->first_name }} {{ $periodontogram->patient->last_name }}</dd>
-                        </div>
-                        <div class="flex justify-between">
-                            <dt class="text-gray-500 dark:text-gray-400">Estudiante:</dt>
-                            <dd class="font-medium text-gray-900 dark:text-white">{{ $periodontogram->student->name }} {{ $periodontogram->student->last_name }}</dd>
-                        </div>
-                        <div class="flex justify-between">
-                            <dt class="text-gray-500 dark:text-gray-400">Profesor:</dt>
-                            <dd class="font-medium text-gray-900 dark:text-white">{{ $periodontogram->teacher->name }} {{ $periodontogram->teacher->last_name }}</dd>
-                        </div>
-                        @if($periodontogram->classification_seibert)
-                        <div class="flex justify-between">
-                            <dt class="text-gray-500 dark:text-gray-400">Clasificación Seibert:</dt>
-                            <dd class="font-medium text-gray-900 dark:text-white">{{ $periodontogram->classification_seibert }}</dd>
-                        </div>
-                        @endif
-                        @if($periodontogram->biotype_gingival)
-                        <div class="flex justify-between">
-                            <dt class="text-gray-500 dark:text-gray-400">Biotipo Gingival:</dt>
-                            <dd class="font-medium text-gray-900 dark:text-white">{{ $periodontogram->biotype_gingival }}</dd>
-                        </div>
-                        @endif
-                        <div class="flex justify-between">
-                            <dt class="text-gray-500 dark:text-gray-400">Sello Docente:</dt>
-                            <dd class="font-medium">
-                                @if($periodontogram->teacher_seal)
-                                    <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">Sellado</span>
-                                @else
-                                    <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Pendiente</span>
-                                @endif
-                            </dd>
-                        </div>
-                        <div class="flex justify-between">
-                            <dt class="text-gray-500 dark:text-gray-400">Creado:</dt>
-                            <dd class="font-medium text-gray-900 dark:text-white">{{ $periodontogram->created_at->format('d/m/Y H:i') }}</dd>
-                        </div>
-                    </dl>
-                </div>
-
-                @if($periodontogram->observations)
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                    <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Observaciones</h2>
-                    <p class="text-gray-700 dark:text-gray-300">{{ $periodontogram->observations }}</p>
-                </div>
-                @endif
+                <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Ver Periodontograma Digital</h1>
+                <a href="{{ route('periodontograms.index') }}" class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors">Atrás</a>
             </div>
 
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4 gap-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Periodontograma Visual</h2>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Vista de solo lectura — PS (azul) y MG (amarillo) por diente.</p>
+                        <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Historia PD</span>
+                        <span class="block px-4 py-2 text-gray-900 dark:text-white">{{ $periodontogram->pd_history ?: '-' }}</span>
                     </div>
-                    <div class="flex flex-wrap gap-3 text-xs">
-                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border-2 border-slate-400 bg-white inline-block"></span> Sin datos</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border-2 border-green-500 bg-green-50 inline-block"></span> Con mediciones</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border-2 border-red-500 bg-red-50 inline-block"></span> Ausente</span>
+                    <div>
+                        <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cédula del Paciente</span>
+                        <span class="block px-4 py-2 text-gray-900 dark:text-white">{{ $periodontogram->patient->dni ?? '-' }} - {{ $periodontogram->patient->first_name ?? '' }} {{ $periodontogram->patient->last_name ?? '' }}</span>
                     </div>
                 </div>
-                <div class="overflow-x-auto pb-2">
-                    <svg viewBox="0 0 1100 380" class="w-full max-w-5xl mx-auto" xmlns="http://www.w3.org/2000/svg" style="min-width: 700px;">
-                        <defs>
-                            <style>
-                                .show-tooth { transition: all 0.15s ease; }
-                                .show-tooth:hover .show-body { filter: brightness(0.96); }
-                                .quadrant-label { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
-                                .arch-label { font-size: 13px; font-weight: 700; letter-spacing: 1px; }
-                                .side-label { font-size: 10px; font-weight: 600; fill: #94a3b8; }
-                            </style>
-                        </defs>
 
-                        <rect x="0" y="0" width="1100" height="380" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-                        <line x1="550" y1="15" x2="550" y2="365" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                        <line x1="30" y1="190" x2="1070" y2="190" stroke="#94a3b8" stroke-width="1.5"/>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                    <div>
+                        <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cédula del Estudiante</span>
+                        <span class="block px-4 py-2 text-gray-900 dark:text-white">
+                            @if($periodontogram->student)
+                                {{ $periodontogram->student->dni }} - {{ $periodontogram->student->name }} {{ $periodontogram->student->last_name }}
+                            @else
+                                -
+                            @endif
+                        </span>
+                    </div>
+                    <div>
+                        <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Profesor Evaluador</span>
+                        <span class="block px-4 py-2 text-gray-900 dark:text-white">
+                            @if($periodontogram->teacher)
+                                {{ $periodontogram->teacher->name }} {{ $periodontogram->teacher->last_name }}
+                            @else
+                                -
+                            @endif
+                        </span>
+                    </div>
+                </div>
 
-                        <text x="275" y="12" text-anchor="middle" class="side-label">DERECHA</text>
-                        <text x="825" y="12" text-anchor="middle" class="side-label">IZQUIERDA</text>
-                        <text x="275" y="378" text-anchor="middle" class="side-label">IZQUIERDA</text>
-                        <text x="825" y="378" text-anchor="middle" class="side-label">DERECHA</text>
-
-                        {{-- ARCADA SUPERIOR --}}
-                        <text x="550" y="30" text-anchor="middle" class="arch-label" fill="#475569">ARCADA SUPERIOR</text>
-                        <text x="275" y="46" text-anchor="middle" class="quadrant-label" fill="#6366f1">Cuadrante 1 (Sup. Der.)</text>
-                        <text x="825" y="46" text-anchor="middle" class="quadrant-label" fill="#8b5cf6">Cuadrante 2 (Sup. Izq.)</text>
-
-                        @foreach($permanentUpper as $i => $tooth)
-                            @php
-                                $x = $i < 8 ? (149 + $i * 32) : (701 + ($i - 8) * 32);
-                                $y = 55; $w = 28; $h = 40;
-                                $m = $measurementsByTooth->get($tooth);
-                                $hasData = $m && ($m->ps || $m->mg);
-                                $isAbsent = $m && ($m->absent ?? false);
-                                $fill = $isAbsent ? '#fee2e2' : ($hasData ? '#f0fdf4' : 'white');
-                                $stroke = $isAbsent ? '#ef4444' : ($hasData ? '#22c55e' : '#94a3b8');
-                            @endphp
-                            <g class="show-tooth">
-                                <rect class="show-body" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" rx="4" fill="{{ $fill }}" stroke="{{ $stroke }}" stroke-width="1.5"/>
-                                <line x1="{{ $x }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w }}" y2="{{ $y + $h/2 }}" stroke="#e2e8f0" stroke-width="0.7"/>
-                                <line x1="{{ $x + $w/2 }}" y1="{{ $y }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h }}" stroke="#e2e8f0" stroke-width="0.7"/>
-                                <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 13 }}" text-anchor="middle" font-size="9" fill="#64748b" font-weight="500">{{ $tooth }}</text>
-                                @if($isAbsent)
-                                    <line x1="{{ $x + 5 }}" y1="{{ $y + 5 }}" x2="{{ $x + $w - 5 }}" y2="{{ $y + $h - 5 }}" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
-                                @endif
-                                @if($m)
-                                    @if($m->ps) <text x="{{ $x + $w/2 }}" y="{{ $y + 14 }}" text-anchor="middle" font-size="7" fill="#3b82f6" font-weight="600">PS{{ $m->ps }}</text> @endif
-                                    @if($m->mg) <text x="{{ $x + $w/2 }}" y="{{ $y + 24 }}" text-anchor="middle" font-size="7" fill="#d97706" font-weight="600">MG{{ $m->mg }}</text> @endif
-                                @endif
-                            </g>
-                        @endforeach
-
-                        {{-- TEMPORAL SUPERIOR --}}
-                        @foreach($temporaryUpper as $i => $tooth)
-                            @php
-                                $x = $i < 5 ? (205 + $i * 28) : (757 + ($i - 5) * 28);
-                                $y = 108; $w = 22; $h = 28;
-                                $m = $measurementsByTooth->get($tooth);
-                                $hasData = $m && ($m->ps || $m->mg);
-                                $isAbsent = $m && ($m->absent ?? false);
-                                $fill = $isAbsent ? '#fee2e2' : ($hasData ? '#f0fdf4' : '#fefce8');
-                                $stroke = $isAbsent ? '#ef4444' : ($hasData ? '#22c55e' : '#d97706');
-                            @endphp
-                            <g class="show-tooth">
-                                <rect class="show-body" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" rx="3" fill="{{ $fill }}" stroke="{{ $stroke }}" stroke-width="1"/>
-                                <line x1="{{ $x }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w }}" y2="{{ $y + $h/2 }}" stroke="#fde68a" stroke-width="0.5"/>
-                                <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 10 }}" text-anchor="middle" font-size="7" fill="#92400e" font-weight="500">{{ $tooth }}</text>
-                                @if($isAbsent)
-                                    <line x1="{{ $x + 3 }}" y1="{{ $y + 3 }}" x2="{{ $x + $w - 3 }}" y2="{{ $y + $h - 3 }}" stroke="#ef4444" stroke-width="1.5"/>
-                                @endif
-                                @if($m)
-                                    @if($m->ps) <text x="{{ $x + $w/2 }}" y="{{ $y + 10 }}" text-anchor="middle" font-size="6" fill="#3b82f6" font-weight="600">PS{{ $m->ps }}</text> @endif
-                                    @if($m->mg) <text x="{{ $x + $w/2 }}" y="{{ $y + 18 }}" text-anchor="middle" font-size="6" fill="#d97706" font-weight="600">MG{{ $m->mg }}</text> @endif
-                                @endif
-                            </g>
-                        @endforeach
-
-                        <text x="550" y="152" text-anchor="middle" font-size="9" fill="#b45309" font-weight="600">TEMPORAL SUP.</text>
-
-                        {{-- ARCADA INFERIOR --}}
-                        <text x="550" y="208" text-anchor="middle" class="arch-label" fill="#475569">ARCADA INFERIOR</text>
-                        <text x="275" y="224" text-anchor="middle" class="quadrant-label" fill="#059669">Cuadrante 4 (Inf. Der.)</text>
-                        <text x="825" y="224" text-anchor="middle" class="quadrant-label" fill="#0891b2">Cuadrante 3 (Inf. Izq.)</text>
-
-                        @php $permanentLowerRev = array_reverse($permanentLower); @endphp
-                        @foreach($permanentLowerRev as $i => $tooth)
-                            @php
-                                $x = $i < 8 ? (149 + $i * 32) : (701 + ($i - 8) * 32);
-                                $y = 235; $w = 28; $h = 40;
-                                $m = $measurementsByTooth->get($tooth);
-                                $hasData = $m && ($m->ps || $m->mg);
-                                $isAbsent = $m && ($m->absent ?? false);
-                                $fill = $isAbsent ? '#fee2e2' : ($hasData ? '#f0fdf4' : 'white');
-                                $stroke = $isAbsent ? '#ef4444' : ($hasData ? '#22c55e' : '#94a3b8');
-                            @endphp
-                            <g class="show-tooth">
-                                <rect class="show-body" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" rx="4" fill="{{ $fill }}" stroke="{{ $stroke }}" stroke-width="1.5"/>
-                                <line x1="{{ $x }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w }}" y2="{{ $y + $h/2 }}" stroke="#e2e8f0" stroke-width="0.7"/>
-                                <line x1="{{ $x + $w/2 }}" y1="{{ $y }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h }}" stroke="#e2e8f0" stroke-width="0.7"/>
-                                <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 13 }}" text-anchor="middle" font-size="9" fill="#64748b" font-weight="500">{{ $tooth }}</text>
-                                @if($isAbsent)
-                                    <line x1="{{ $x + 5 }}" y1="{{ $y + 5 }}" x2="{{ $x + $w - 5 }}" y2="{{ $y + $h - 5 }}" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
-                                @endif
-                                @if($m)
-                                    @if($m->ps) <text x="{{ $x + $w/2 }}" y="{{ $y + 14 }}" text-anchor="middle" font-size="7" fill="#3b82f6" font-weight="600">PS{{ $m->ps }}</text> @endif
-                                    @if($m->mg) <text x="{{ $x + $w/2 }}" y="{{ $y + 24 }}" text-anchor="middle" font-size="7" fill="#d97706" font-weight="600">MG{{ $m->mg }}</text> @endif
-                                @endif
-                            </g>
-                        @endforeach
-
-                        {{-- TEMPORAL INFERIOR --}}
-                        @php $temporaryLowerRev = array_reverse($temporaryLower); @endphp
-                        @foreach($temporaryLowerRev as $i => $tooth)
-                            @php
-                                $x = $i < 5 ? (205 + $i * 28) : (757 + ($i - 5) * 28);
-                                $y = 290; $w = 22; $h = 28;
-                                $m = $measurementsByTooth->get($tooth);
-                                $hasData = $m && ($m->ps || $m->mg);
-                                $isAbsent = $m && ($m->absent ?? false);
-                                $fill = $isAbsent ? '#fee2e2' : ($hasData ? '#f0fdf4' : '#fefce8');
-                                $stroke = $isAbsent ? '#ef4444' : ($hasData ? '#22c55e' : '#d97706');
-                            @endphp
-                            <g class="show-tooth">
-                                <rect class="show-body" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" rx="3" fill="{{ $fill }}" stroke="{{ $stroke }}" stroke-width="1"/>
-                                <line x1="{{ $x }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w }}" y2="{{ $y + $h/2 }}" stroke="#fde68a" stroke-width="0.5"/>
-                                <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 10 }}" text-anchor="middle" font-size="7" fill="#92400e" font-weight="500">{{ $tooth }}</text>
-                                @if($isAbsent)
-                                    <line x1="{{ $x + 3 }}" y1="{{ $y + 3 }}" x2="{{ $x + $w - 3 }}" y2="{{ $y + $h - 3 }}" stroke="#ef4444" stroke-width="1.5"/>
-                                @endif
-                                @if($m)
-                                    @if($m->ps) <text x="{{ $x + $w/2 }}" y="{{ $y + 10 }}" text-anchor="middle" font-size="6" fill="#3b82f6" font-weight="600">PS{{ $m->ps }}</text> @endif
-                                    @if($m->mg) <text x="{{ $x + $w/2 }}" y="{{ $y + 18 }}" text-anchor="middle" font-size="6" fill="#d97706" font-weight="600">MG{{ $m->mg }}</text> @endif
-                                @endif
-                            </g>
-                        @endforeach
-
-                        <text x="550" y="340" text-anchor="middle" font-size="9" fill="#b45309" font-weight="600">TEMPORAL INF.</text>
-                    </svg>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                    <div>
+                        <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Clasificación Seibert</span>
+                        <span class="block px-4 py-2 text-gray-900 dark:text-white">{{ $periodontogram->classification_seibert ?: '-' }}</span>
+                    </div>
+                    <div>
+                        <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Biotipo Gingival</span>
+                        <span class="block px-4 py-2 text-gray-900 dark:text-white">{{ $periodontogram->biotype_gingival ?: '-' }}</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6">
-                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Mediciones por Diente ({{ $measurementsByTooth->count() }})</h2>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
-                        <thead class="bg-gray-50 dark:bg-gray-700">
+            {{-- ============================================================= --}}
+            {{-- SECTION 1: ARCADA SUPERIOR (ambas caras)                    --}}
+            {{-- ============================================================= --}}
+            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 mb-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Arcada Superior</h2>
+
+                {{-- TABLA VESTIBULAR SUPERIOR --}}
+                <h3 class="text-md font-semibold text-gray-800 dark:text-gray-200 mb-2">Arcada Superior - Vista Vestibular</h3>
+
+                <div class="mb-4 overflow-x-auto">
+                    <table class="perio-table">
+                        <thead>
                             <tr>
-                                <th class="px-3 py-2 text-left">Diente</th>
-                                <th class="px-3 py-2 text-right">PS</th>
-                                <th class="px-3 py-2 text-right">MG</th>
-                                <th class="px-3 py-2 text-right">NIC</th>
-                                <th class="px-3 py-2 text-right">EA</th>
+                                <th></th>
+                                @foreach($upperQ1 as $t)<th>{{ $t }}</th>@endforeach
+                                <th class="gap-col"></th>
+                                @foreach($upperQ2 as $t)<th>{{ $t }}</th>@endforeach
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                            @forelse($measurementsByTooth as $num => $m)
-                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                                    <td class="px-3 py-2 font-medium">{{ $num }}</td>
-                                    <td class="px-3 py-2 text-right">{{ $m->ps ?? '-' }}</td>
-                                    <td class="px-3 py-2 text-right">{{ $m->mg ?? '-' }}</td>
-                                    <td class="px-3 py-2 text-right">{{ $m->nic ?? '-' }}</td>
-                                    <td class="px-3 py-2 text-right">{{ $m->ea ?? '-' }}</td>
-                                </tr>
-                            @empty
-                                <tr><td colspan="5" class="px-3 py-6 text-center text-gray-500">No hay mediciones registradas.</td></tr>
-                            @endforelse
+                        <tbody>
+                            @foreach($upperVestibularRows as $row)
+                            <tr>
+                                <td class="row-label" title="{{ $row['title'] ?? '' }}">{{ $row['label'] }}</td>
+                                @foreach($upperTableTeeth as $tooth)
+                                    @if($tooth === 'gap')
+                                        <td class="gap-col"></td>
+                                    @else
+                                        @php
+                                            $ctx = $enrichedMeasurements[$tooth] ?? [];
+                                            $rowType = $row['type'];
+                                        @endphp
+                                        <td>
+                                            @if($rowType === 'checkboxes-excluyentes')
+                                                <div class="flex gap-1 justify-center">
+                                                    <span>A {{ $ctx['absent'] ? 'Sí' : '-' }}</span>
+                                                    <span>E {{ ($ctx['to_extract'] ?? false) ? 'Sí' : '-' }}</span>
+                                                </div>
+                                            @elseif($rowType === 'select-implant')
+                                                @php $impVal = $ctx[$row['field']] ?? null; @endphp
+                                                <span>{{ $impLabels[$impVal] ?? '-' }}</span>
+                                            @elseif($rowType === 'select-conducto')
+                                                @php $rcaVal = $ctx[$row['field']] ?? null; @endphp
+                                                <span>{{ $rcaLabels[$rcaVal] ?? '-' }}</span>
+                                            @elseif($rowType === 'checkbox')
+                                                <span>{{ ($ctx[$row['field']] ?? false) ? 'Sí' : '-' }}</span>
+                                            @elseif($rowType === 'select-indications')
+                                                <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
+                                            @elseif(in_array($rowType, ['select-movility','select-malpos','select-furca','select-seibert']))
+                                                <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
+                                            @elseif($rowType === 'triple-number')
+                                                <div class="triple-input-ro">
+                                                    <span>{{ ($ctx['vestibular']['mesial'][$row['field']] ?? null) !== null && ($ctx['vestibular']['mesial'][$row['field']] ?? null) !== '' ? $ctx['vestibular']['mesial'][$row['field']] : '-' }}</span>
+                                                    <span>{{ ($ctx['vestibular']['central'][$row['field']] ?? null) !== null && ($ctx['vestibular']['central'][$row['field']] ?? null) !== '' ? $ctx['vestibular']['central'][$row['field']] : '-' }}</span>
+                                                    <span>{{ ($ctx['vestibular']['distal'][$row['field']] ?? null) !== null && ($ctx['vestibular']['distal'][$row['field']] ?? null) !== '' ? $ctx['vestibular']['distal'][$row['field']] : '-' }}</span>
+                                                </div>
+                                            @endif
+                                        </td>
+                                    @endif
+                                @endforeach
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- SVG ARCADA SUPERIOR VESTIBULAR --}}
+                <div class="overflow-x-auto pb-2">
+                    <svg viewBox="0 0 650 200" class="block mx-auto" xmlns="http://www.w3.org/2000/svg" style="width: 85%;">
+                        <defs>
+                            <style>
+                                .tooth-g { }
+                                .quadrant-label { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+
+                            </style>
+                        </defs>
+
+                        <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+                        <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+                        @for($gy = 60; $gy <= 150; $gy += 10)
+                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                        @endfor
+
+                        <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#6366f1">Cuadrante 1 (Sup. Der.)</text>
+                        <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#8b5cf6">Cuadrante 2 (Sup. Izq.)</text>
+
+                        @foreach($permanentUpper as $i => $tooth)
+                            @php
+                                $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
+                                $y = 55; $w = 30; $h = 95;
+                                $impType = $enrichedMeasurements[$tooth]['implant_type'] ?? null;
+                                $isAbsent = $enrichedMeasurements[$tooth]['absent'] ?? false;
+                                $toExtract = $enrichedMeasurements[$tooth]['to_extract'] ?? false;
+                                $hasAbscess = $enrichedMeasurements[$tooth]['abscess'] ?? false;
+                                $hasFistula = $enrichedMeasurements[$tooth]['fistula'] ?? false;
+                                $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                            @endphp
+                            <g class="tooth-g">
+                                <image href="{{ $toothImgV($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
+
+                                @if($impPath)
+                                    <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
+                                @endif
+
+                                @if($isAbsent)
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($toExtract)
+                                    <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($hasAbscess)
+                                    <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
+                                @endif
+
+                                @if($hasFistula)
+                                    <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
+                                    <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + 3 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 9 }}" stroke="#000000" stroke-width="1.5"/>
+                                @endif
+
+                                <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
+                            </g>
+                        @endforeach
+                        @if($svgPaths['mg_upper_v'])
+                            <path d="{{ $svgPaths['mg_upper_v'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                        @endif
+                        @if($svgPaths['ps_upper_v'])
+                            <path d="{{ $svgPaths['ps_upper_v'] }}" stroke="#3b82f6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                        @endif
+                    </svg>
+                </div>
+
+                {{-- SVG ARCADA SUPERIOR PALATINO --}}
+                <h3 class="text-md font-semibold text-gray-800 dark:text-gray-200 mb-2 mt-6">Arcada Superior - Vista Palatino</h3>
+
+                <div class="overflow-x-auto pb-2">
+                    <svg viewBox="0 0 650 200" class="block mx-auto" xmlns="http://www.w3.org/2000/svg" style="width: 85%;">
+                        <defs>
+                            <style>
+                                .tooth-g { }
+                                .quadrant-label { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+
+                            </style>
+                        </defs>
+
+                        <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+                        <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+                        @for($gy = 60; $gy <= 150; $gy += 10)
+                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                        @endfor
+
+                        <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#6366f1">Cuadrante 1 (Sup. Der.)</text>
+                        <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#8b5cf6">Cuadrante 2 (Sup. Izq.)</text>
+
+                        @foreach($permanentUpper as $i => $tooth)
+                            @php
+                                $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
+                                $y = 55; $w = 30; $h = 95;
+                                $impType = $enrichedMeasurements[$tooth]['implant_type'] ?? null;
+                                $isAbsent = $enrichedMeasurements[$tooth]['absent'] ?? false;
+                                $toExtract = $enrichedMeasurements[$tooth]['to_extract'] ?? false;
+                                $hasAbscess = $enrichedMeasurements[$tooth]['abscess'] ?? false;
+                                $hasFistula = $enrichedMeasurements[$tooth]['fistula'] ?? false;
+                                $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                            @endphp
+                            <g class="tooth-g">
+                                <image href="{{ $toothImgL($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
+
+                                @if($impPath)
+                                    <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
+                                @endif
+
+                                @if($isAbsent)
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($toExtract)
+                                    <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($hasAbscess)
+                                    <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
+                                @endif
+
+                                @if($hasFistula)
+                                    <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
+                                    <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + 3 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 9 }}" stroke="#000000" stroke-width="1.5"/>
+                                @endif
+
+                                <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
+                            </g>
+                        @endforeach
+                        @if($svgPaths['mg_upper_p'])
+                            <path d="{{ $svgPaths['mg_upper_p'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                        @endif
+                        @if($svgPaths['ps_upper_p'])
+                            <path d="{{ $svgPaths['ps_upper_p'] }}" stroke="#3b82f6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                        @endif
+                    </svg>
+                </div>
+
+                {{-- TABLA PALATINO SUPERIOR --}}
+                <h3 class="text-md font-semibold text-gray-800 dark:text-gray-200 mb-2 mt-6">Arcada Superior - Vista Palatino (Tabla de Datos)</h3>
+
+                <div class="mb-4 overflow-x-auto">
+                    <table class="perio-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                @foreach($upperQ1 as $t)<th>{{ $t }}</th>@endforeach
+                                <th class="gap-col"></th>
+                                @foreach($upperQ2 as $t)<th>{{ $t }}</th>@endforeach
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($palatinoRows as $row)
+                            <tr>
+                                <td class="row-label" title="{{ $row['title'] ?? '' }}">{{ $row['label'] }}</td>
+                                @foreach($upperTableTeeth as $tooth)
+                                    @if($tooth === 'gap')
+                                        <td class="gap-col"></td>
+                                    @else
+                                        @php
+                                            $ctx = $enrichedMeasurements[$tooth] ?? [];
+                                            $rowType = $row['type'];
+                                        @endphp
+                                        <td>
+                                            @if($rowType === 'select-indications')
+                                                <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
+                                            @elseif($rowType === 'triple-number')
+                                                <div class="triple-input-ro">
+                                                    <span>{{ ($ctx['palatino']['mesial'][$row['field']] ?? null) !== null && ($ctx['palatino']['mesial'][$row['field']] ?? null) !== '' ? $ctx['palatino']['mesial'][$row['field']] : '-' }}</span>
+                                                    <span>{{ ($ctx['palatino']['central'][$row['field']] ?? null) !== null && ($ctx['palatino']['central'][$row['field']] ?? null) !== '' ? $ctx['palatino']['central'][$row['field']] : '-' }}</span>
+                                                    <span>{{ ($ctx['palatino']['distal'][$row['field']] ?? null) !== null && ($ctx['palatino']['distal'][$row['field']] ?? null) !== '' ? $ctx['palatino']['distal'][$row['field']] : '-' }}</span>
+                                                </div>
+                                            @endif
+                                        </td>
+                                    @endif
+                                @endforeach
+                            </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
             </div>
+
+            {{-- ============================================================= --}}
+            {{-- SECTION 2: ARCADA INFERIOR (ambas caras)                    --}}
+            {{-- ============================================================= --}}
+            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 mb-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Arcada Inferior</h2>
+
+                {{-- TABLA VESTIBULAR INFERIOR --}}
+                <h3 class="text-md font-semibold text-gray-800 dark:text-gray-200 mb-2">Arcada Inferior - Vista Vestibular</h3>
+
+                <div class="mb-4 overflow-x-auto">
+                    <table class="perio-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                @foreach($lowerQ4 as $t)<th>{{ $t }}</th>@endforeach
+                                <th class="gap-col"></th>
+                                @foreach($lowerQ3 as $t)<th>{{ $t }}</th>@endforeach
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($lowerVestibularRows as $row)
+                            <tr>
+                                <td class="row-label" title="{{ $row['title'] ?? '' }}">{{ $row['label'] }}</td>
+                                @foreach($lowerTableTeeth as $tooth)
+                                    @if($tooth === 'gap')
+                                        <td class="gap-col"></td>
+                                    @else
+                                        @php
+                                            $ctx = $enrichedMeasurements[$tooth] ?? [];
+                                            $rowType = $row['type'];
+                                        @endphp
+                                        <td>
+                                            @if($rowType === 'checkboxes-excluyentes')
+                                                <div class="flex gap-1 justify-center">
+                                                    <span>A {{ $ctx['absent'] ? 'Sí' : '-' }}</span>
+                                                    <span>E {{ ($ctx['to_extract'] ?? false) ? 'Sí' : '-' }}</span>
+                                                </div>
+                                            @elseif($rowType === 'select-implant')
+                                                @php $impVal = $ctx[$row['field']] ?? null; @endphp
+                                                <span>{{ $impLabels[$impVal] ?? '-' }}</span>
+                                            @elseif($rowType === 'select-conducto')
+                                                @php $rcaVal = $ctx[$row['field']] ?? null; @endphp
+                                                <span>{{ $rcaLabels[$rcaVal] ?? '-' }}</span>
+                                            @elseif($rowType === 'checkbox')
+                                                <span>{{ ($ctx[$row['field']] ?? false) ? 'Sí' : '-' }}</span>
+                                            @elseif($rowType === 'select-indications')
+                                                <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
+                                            @elseif(in_array($rowType, ['select-movility','select-malpos','select-furca','select-seibert']))
+                                                <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
+                                            @elseif($rowType === 'triple-number')
+                                                <div class="triple-input-ro">
+                                                    <span>{{ ($ctx['vestibular']['mesial'][$row['field']] ?? null) !== null && ($ctx['vestibular']['mesial'][$row['field']] ?? null) !== '' ? $ctx['vestibular']['mesial'][$row['field']] : '-' }}</span>
+                                                    <span>{{ ($ctx['vestibular']['central'][$row['field']] ?? null) !== null && ($ctx['vestibular']['central'][$row['field']] ?? null) !== '' ? $ctx['vestibular']['central'][$row['field']] : '-' }}</span>
+                                                    <span>{{ ($ctx['vestibular']['distal'][$row['field']] ?? null) !== null && ($ctx['vestibular']['distal'][$row['field']] ?? null) !== '' ? $ctx['vestibular']['distal'][$row['field']] : '-' }}</span>
+                                                </div>
+                                            @endif
+                                        </td>
+                                    @endif
+                                @endforeach
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- SVG ARCADA INFERIOR VESTIBULAR --}}
+                <div class="overflow-x-auto pb-2">
+                    <svg viewBox="0 0 650 200" class="block mx-auto" xmlns="http://www.w3.org/2000/svg" style="width: 85%;">
+                        <defs>
+                            <style>
+                                .tooth-g { }
+                                .quadrant-label { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+
+                            </style>
+                        </defs>
+
+                        <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+                        <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+                        @for($gy = 60; $gy <= 150; $gy += 10)
+                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                        @endfor
+
+                        <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#059669">Cuadrante 4 (Inf. Der.)</text>
+                        <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#0891b2">Cuadrante 3 (Inf. Izq.)</text>
+
+                        @foreach($permanentLower as $i => $tooth)
+                            @php
+                                $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
+                                $y = 55; $w = 30; $h = 95;
+                                $impType = $enrichedMeasurements[$tooth]['implant_type'] ?? null;
+                                $isAbsent = $enrichedMeasurements[$tooth]['absent'] ?? false;
+                                $toExtract = $enrichedMeasurements[$tooth]['to_extract'] ?? false;
+                                $hasAbscess = $enrichedMeasurements[$tooth]['abscess'] ?? false;
+                                $hasFistula = $enrichedMeasurements[$tooth]['fistula'] ?? false;
+                                $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                            @endphp
+                            <g class="tooth-g">
+                                <image href="{{ $toothImgV($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
+
+                                @if($impPath)
+                                    <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
+                                @endif
+
+                                @if($isAbsent)
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($toExtract)
+                                    <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($hasAbscess)
+                                    <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
+                                @endif
+
+                                @if($hasFistula)
+                                    <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
+                                    <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + 3 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 9 }}" stroke="#000000" stroke-width="1.5"/>
+                                @endif
+
+                                <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
+                            </g>
+                        @endforeach
+                        @if($svgPaths['mg_lower_v'])
+                            <path d="{{ $svgPaths['mg_lower_v'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                        @endif
+                        @if($svgPaths['ps_lower_v'])
+                            <path d="{{ $svgPaths['ps_lower_v'] }}" stroke="#3b82f6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                        @endif
+                    </svg>
+                </div>
+
+                {{-- SVG ARCADA INFERIOR LINGUAL --}}
+                <h3 class="text-md font-semibold text-gray-800 dark:text-gray-200 mb-2 mt-6">Arcada Inferior - Vista Lingual</h3>
+
+                <div class="overflow-x-auto pb-2">
+                    <svg viewBox="0 0 650 200" class="block mx-auto" xmlns="http://www.w3.org/2000/svg" style="width: 85%;">
+                        <defs>
+                            <style>
+                                .tooth-g { }
+                                .quadrant-label { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+
+                            </style>
+                        </defs>
+
+                        <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+                        <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
+                        @for($gy = 60; $gy <= 150; $gy += 10)
+                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                        @endfor
+
+                        <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#059669">Cuadrante 4 (Inf. Der.)</text>
+                        <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#0891b2">Cuadrante 3 (Inf. Izq.)</text>
+
+                        @foreach($permanentLower as $i => $tooth)
+                            @php
+                                $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
+                                $y = 55; $w = 30; $h = 95;
+                                $impType = $enrichedMeasurements[$tooth]['implant_type'] ?? null;
+                                $isAbsent = $enrichedMeasurements[$tooth]['absent'] ?? false;
+                                $toExtract = $enrichedMeasurements[$tooth]['to_extract'] ?? false;
+                                $hasAbscess = $enrichedMeasurements[$tooth]['abscess'] ?? false;
+                                $hasFistula = $enrichedMeasurements[$tooth]['fistula'] ?? false;
+                                $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                            @endphp
+                            <g class="tooth-g">
+                                <image href="{{ $toothImgL($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
+
+                                @if($impPath)
+                                    <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
+                                @endif
+
+                                @if($isAbsent)
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($toExtract)
+                                    <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($hasAbscess)
+                                    <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
+                                @endif
+
+                                @if($hasFistula)
+                                    <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
+                                    <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + 3 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 9 }}" stroke="#000000" stroke-width="1.5"/>
+                                @endif
+
+                                <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
+                            </g>
+                        @endforeach
+                        @if($svgPaths['mg_lower_l'])
+                            <path d="{{ $svgPaths['mg_lower_l'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                        @endif
+                        @if($svgPaths['ps_lower_l'])
+                            <path d="{{ $svgPaths['ps_lower_l'] }}" stroke="#3b82f6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                        @endif
+                    </svg>
+                </div>
+
+                {{-- TABLA LINGUAL INFERIOR --}}
+                <h3 class="text-md font-semibold text-gray-800 dark:text-gray-200 mb-2 mt-6">Arcada Inferior - Vista Lingual (Tabla de Datos)</h3>
+
+                <div class="mb-4 overflow-x-auto">
+                    <table class="perio-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                @foreach($lowerQ4 as $t)<th>{{ $t }}</th>@endforeach
+                                <th class="gap-col"></th>
+                                @foreach($lowerQ3 as $t)<th>{{ $t }}</th>@endforeach
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($lingualRows as $row)
+                            <tr>
+                                <td class="row-label" title="{{ $row['title'] ?? '' }}">{{ $row['label'] }}</td>
+                                @foreach($lowerTableTeeth as $tooth)
+                                    @if($tooth === 'gap')
+                                        <td class="gap-col"></td>
+                                    @else
+                                        @php
+                                            $ctx = $enrichedMeasurements[$tooth] ?? [];
+                                            $rowType = $row['type'];
+                                        @endphp
+                                        <td>
+                                            @if($rowType === 'select-indications')
+                                                <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
+                                            @elseif($rowType === 'triple-number')
+                                                <div class="triple-input-ro">
+                                                    <span>{{ ($ctx['palatino']['mesial'][$row['field']] ?? null) !== null && ($ctx['palatino']['mesial'][$row['field']] ?? null) !== '' ? $ctx['palatino']['mesial'][$row['field']] : '-' }}</span>
+                                                    <span>{{ ($ctx['palatino']['central'][$row['field']] ?? null) !== null && ($ctx['palatino']['central'][$row['field']] ?? null) !== '' ? $ctx['palatino']['central'][$row['field']] : '-' }}</span>
+                                                    <span>{{ ($ctx['palatino']['distal'][$row['field']] ?? null) !== null && ($ctx['palatino']['distal'][$row['field']] ?? null) !== '' ? $ctx['palatino']['distal'][$row['field']] : '-' }}</span>
+                                                </div>
+                                            @endif
+                                        </td>
+                                    @endif
+                                @endforeach
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {{-- FOOTER PROMEDIOS --}}
+            <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg flex flex-wrap justify-center gap-8 text-sm font-medium mb-6">
+                <span>Profundidad media de sondaje: <span>{{ $averages['avg_ps'] }}</span> mm</span>
+                <span>Nivel medio de inserción: <span>{{ $averages['avg_nic'] }}</span> mm</span>
+            </div>
+
+            {{-- OBSERVACIONES --}}
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
+                <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Observaciones</span>
+                <span class="block px-4 py-2 text-gray-900 dark:text-white">{{ $periodontogram->observations ?: '-' }}</span>
+            </div>
+
+            <div class="flex justify-end">
+                <a href="{{ route('periodontograms.index') }}" class="px-6 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2">
+                    Volver
+                </a>
+            </div>
         </div>
     </div>
 </div>
+
+<style>
+.perio-table {
+    table-layout: fixed;
+    width: 100%;
+    font-size: 12px;
+    border-collapse: collapse;
+}
+.perio-table th, .perio-table td {
+    border: 1px solid #e5e7eb;
+    text-align: center;
+    vertical-align: middle;
+    padding: 3px;
+    overflow: hidden;
+}
+.perio-table th:first-child, .perio-table td:first-child {
+    width: 40px;
+    min-width: 40px;
+    max-width: 40px;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background-color: #f3f4f6;
+}
+.perio-table th.gap-col, .perio-table td.gap-col {
+    width: 10px;
+    min-width: 10px;
+    max-width: 10px;
+    padding: 0;
+}
+.perio-table .row-label {
+    font-weight: 600;
+    text-align: left;
+    padding-left: 0.2rem;
+    white-space: nowrap;
+    font-size: 11px;
+}
+.perio-table .triple-input-ro {
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    align-items: center;
+}
+.perio-table .triple-input-ro span {
+    width: 30%;
+    min-width: 20px;
+    text-align: center;
+    font-size: 11px;
+    padding: 0;
+    color: inherit;
+}
+.dark .perio-table th:first-child, .dark .perio-table td:first-child {
+    background-color: #374151;
+}
+.dark .perio-table th {
+    background-color: #374151;
+}
+</style>

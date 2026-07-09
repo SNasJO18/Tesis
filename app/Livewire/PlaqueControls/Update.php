@@ -8,10 +8,12 @@ use App\Models\PlaqueControlTooth;
 use App\Models\BleedingRecord;
 use App\Models\Patient;
 use App\Models\User;
+use App\Traits\ResolvesUsers;
 use Illuminate\Support\Facades\Auth;
 
 class Update extends Component
 {
+    use ResolvesUsers;
     public $plaqueControl;
     public $patient_dni;
     public $control_number;
@@ -49,36 +51,11 @@ class Update extends Component
             'control_number' => 'required|integer|min:1|max:10',
             'control_date' => 'required|date',
             'observations' => 'nullable|string',
-            'teacher_user_name' => [
-                $this->isTeacher ? 'nullable' : 'required',
-                function ($attribute, $value, $fail) {
-                    if ($this->isTeacher) return;
-                    $teacher = User::role('profesor')->where(function ($q) use ($value) {
-                        $parts = explode(' ', $value);
-                        foreach ($parts as $part) {
-                            $q->where(function ($sub) use ($part) {
-                                $sub->where('name', 'like', "%{$part}%")->orWhere('last_name', 'like', "%{$part}%");
-                            });
-                        }
-                    })->first();
-                    if (!$teacher) {
-                        $fail('No se encontró un profesor con este nombre o no tiene el rol correcto.');
-                    }
-                },
-            ],
+            'teacher_user_name' => $this->teacherValidationRule(),
         ];
 
         if (!$this->isStudent) {
-            $rules['student_user_dni'] = [
-                'required',
-                'exists:users,dni',
-                function ($attribute, $value, $fail) {
-                    $student = User::where('dni', $value)->role('estudiante')->first();
-                    if (!$student) {
-                        $fail('No se encontró un estudiante con esta cédula o no tiene el rol correcto.');
-                    }
-                },
-            ];
+            $rules['student_user_dni'] = $this->studentValidationRule();
         }
 
         return $rules;
@@ -129,18 +106,17 @@ class Update extends Component
                 'control_number' => (int) $c->control_number,
                 'plaque_index' => (float) $c->plaque_index,
                 'control_date' => $c->control_date ? $c->control_date->format('d/m/Y') : null,
-                'is_current' => $c->id === $this->plaqueControl->id,
             ])->toArray();
     }
 
     protected function initializeTeeth()
     {
-        $allTeeth = ['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28','48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38','55','54','53','52','51','61','62','63','64','65','85','84','83','82','81','71','72','73','74','75'];
+        $permanentTeeth = ['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28','48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'];
 
         $existingTeeth = $this->plaqueControl->teeth->keyBy('tooth_number');
         $existingBleeding = $this->plaqueControl->bleedingRecords->keyBy('tooth_number');
 
-        foreach ($allTeeth as $tooth) {
+        foreach ($permanentTeeth as $tooth) {
             $t = $existingTeeth->get($tooth);
             $this->teeth[$tooth] = [
                 'mesial' => $t ? $t->mesial : false,
@@ -216,27 +192,8 @@ class Update extends Component
     {
         $this->validate();
 
-        $user = Auth::user();
-
-        if ($this->isStudent) {
-            $student = $user;
-        } else {
-            $student = User::where('dni', $this->student_user_dni)->first();
-        }
-
-        if ($this->isTeacher) {
-            $teacher = $user;
-        } else {
-            $teacher = User::role('profesor')->where(function ($q) {
-                $parts = explode(' ', $this->teacher_user_name);
-                foreach ($parts as $part) {
-                    $q->where(function ($sub) use ($part) {
-                        $sub->where('name', 'like', "%{$part}%")->orWhere('last_name', 'like', "%{$part}%");
-                    });
-                }
-            })->first();
-        }
-
+        $student = $this->resolveStudent();
+        $teacher = $this->resolveTeacher();
         $patient = Patient::where('dni', $this->patient_dni)->first();
         $plaqueIndex = $this->calculatePlaqueIndex();
 
@@ -288,18 +245,12 @@ class Update extends Component
     {
         $permanentUpper = ['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'];
         $permanentLower = ['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'];
-        $temporaryUpper = ['55','54','53','52','51','61','62','63','64','65'];
-        $temporaryLower = ['85','84','83','82','81','71','72','73','74','75'];
-        $allTeeth = array_merge($permanentUpper, $permanentLower, $temporaryUpper, $temporaryLower);
 
         return view('livewire.plaque-controls.update', [
             'isStudent' => $this->isStudent,
             'isTeacher' => $this->isTeacher,
             'permanentUpper' => $permanentUpper,
             'permanentLower' => $permanentLower,
-            'temporaryUpper' => $temporaryUpper,
-            'temporaryLower' => $temporaryLower,
-            'allTeeth' => $allTeeth,
             'plaqueIndex' => $this->plaqueIndex,
         ]);
     }

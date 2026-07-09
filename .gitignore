@@ -38,6 +38,14 @@ database/*.sqlite*
 *.temp
 coverage/
 .php-cs-fixer.cache
+puppeteer_tmp*/
+ptmp*/
+download_*.cjs
+download_*.py
+inspect_*.cjs
+test_*.cjs
+test_*.png
+test_img.png
 
 # ─── OS / Editor ──────────────────────────────────────────────────
 .DS_Store
