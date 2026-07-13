@@ -3,6 +3,7 @@
 namespace App\Livewire\PlaqueControls;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 use App\Models\PlaqueControl;
 use App\Models\PlaqueControlTooth;
 use App\Models\BleedingRecord;
@@ -15,8 +16,11 @@ class Create extends Component
 {
     use ResolvesUsers;
 
+    #[Locked]
     public $patients = [];
+    #[Locked]
     public $students = [];
+    #[Locked]
     public $teachers = [];
     public $patient_dni;
     public $control_number;
@@ -253,7 +257,6 @@ class Create extends Component
         return view('livewire.plaque-controls.create', [
             'permanentUpper' => $permanentUpper,
             'permanentLower' => $permanentLower,
-            'plaqueIndex' => $this->plaqueIndex,
         ]);
     }
 }

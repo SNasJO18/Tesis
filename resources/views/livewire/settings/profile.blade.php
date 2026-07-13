@@ -30,16 +30,16 @@ new class extends Component {
         $user = Auth::user();
         
         $this->name = $user->name;
-        $this->last_name = $user->last_name;
-        $this->dni = $user->dni;
-        $this->age = $user->age;
-        $this->gender = $user->gender;
-        $this->place_of_birth = $user->place_of_birth;
+        $this->last_name = $user->last_name ?? '';
+        $this->dni = $user->dni ?? '';
+        $this->age = $user->age ?? 0;
+        $this->gender = $user->gender ?? 'male';
+        $this->place_of_birth = $user->place_of_birth ?? '';
         $this->birthdate = $user->birthdate ? $user->birthdate->format('Y-m-d') : '';
-        $this->address = $user->address;
-        $this->phone = $user->phone;
-        $this->academic_year = $user->academic_year;
-        $this->academic_section = $user->academic_section;
+        $this->address = $user->address ?? '';
+        $this->phone = $user->phone ?? '';
+        $this->academic_year = $user->academic_year ?? '1er Año';
+        $this->academic_section = $user->academic_section ?? '1';
         $this->email = $user->email;
         
         // Determinar si mostrar campos académicos

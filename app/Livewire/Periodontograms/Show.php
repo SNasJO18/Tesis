@@ -60,13 +60,21 @@ class Show extends Component
             $m = $measurementsByTooth->get($tooth);
             $sd = $m ? ($m->sites_data ?? []) : [];
 
+            $impType = $m ? $m->implant_type : null;
+            $implantPaths = $this->getImplantPaths($tooth, $impType);
+
             $enrichedMeasurements[$tooth] = [
                 'absent' => $sd['absent'] ?? false,
                 'to_extract' => $sd['to_extract'] ?? false,
-                'implant_type' => $m ? $m->implant_type : null,
+                'implant_type' => $impType,
+                'implant_path_v' => $implantPaths['v'],
+                'implant_path_l' => $implantPaths['l'],
                 'root_canal_status' => $sd['root_canal_status'] ?? null,
                 'intraradicular_post' => $sd['intraradicular_post'] ?? false,
                 'indications' => $sd['indications'] ?? null,
+                'indications_s' => $sd['indications'] !== null && in_array('s', explode(',', $sd['indications'])),
+                'indications_h' => $sd['indications'] !== null && in_array('h', explode(',', $sd['indications'])),
+                'indications_p' => $sd['indications'] !== null && in_array('p', explode(',', $sd['indications'])),
                 'mobility' => $sd['mobility'] ?? null,
                 'abscess' => $m ? $m->abscess : false,
                 'fistula' => $m ? $m->fistula : false,
@@ -120,9 +128,9 @@ class Show extends Component
 
     protected function computeSvgPaths(array $enrichedMeasurements): void
     {
-        $pxPerMm = 3; $baseY = 110;
+        $pxPerMm = 3;
 
-        $compute = function($teeth, $face) use ($enrichedMeasurements, $pxPerMm, $baseY) {
+        $compute = function($teeth, $face, $direction = 1, $baseY = 110) use ($enrichedMeasurements, $pxPerMm) {
             $mgPoints = []; $psPoints = [];
             $firstIdx = $lastIdx = null;
             $mgFirstY = $mgLastY = $psFirstY = $psLastY = null;
@@ -136,11 +144,11 @@ class Show extends Component
                 $x = $i < 8 ? (58 + $i * 36) : (356 + ($i - 8) * 36);
 
                 $mgAvg = (((float) ($site['mesial']['mg'] ?? 0)) + ((float) ($site['central']['mg'] ?? 0)) + ((float) ($site['distal']['mg'] ?? 0))) / 3;
-                $mgY = $baseY + ($mgAvg * $pxPerMm);
+                $mgY = $baseY + $direction * ($mgAvg * $pxPerMm);
                 $mgPoints[] = "{$x},{$mgY}";
 
                 $psAvg = (((float) ($site['mesial']['ps'] ?? 0)) + ((float) ($site['central']['ps'] ?? 0)) + ((float) ($site['distal']['ps'] ?? 0))) / 3;
-                $psY = $baseY + ($mgAvg * $pxPerMm) + ($psAvg * $pxPerMm);
+                $psY = $baseY + $direction * (($mgAvg * $pxPerMm) + ($psAvg * $pxPerMm));
                 $psPoints[] = "{$x},{$psY}";
 
                 if ($firstIdx === null) {
@@ -171,10 +179,10 @@ class Show extends Component
             return [$mgPath, $psPath];
         };
 
-        [$this->svgPaths['mg_upper_v'], $this->svgPaths['ps_upper_v']] = $compute(self::TEETH_UPPER, 'vestibular');
-        [$this->svgPaths['mg_upper_p'], $this->svgPaths['ps_upper_p']] = $compute(self::TEETH_UPPER, 'palatino');
-        [$this->svgPaths['mg_lower_v'], $this->svgPaths['ps_lower_v']] = $compute(self::TEETH_LOWER, 'vestibular');
-        [$this->svgPaths['mg_lower_l'], $this->svgPaths['ps_lower_l']] = $compute(self::TEETH_LOWER, 'palatino');
+        [$this->svgPaths['mg_upper_v'], $this->svgPaths['ps_upper_v']] = $compute(self::TEETH_UPPER, 'vestibular', -1);
+        [$this->svgPaths['mg_upper_p'], $this->svgPaths['ps_upper_p']] = $compute(self::TEETH_UPPER, 'palatino', -1);
+        [$this->svgPaths['mg_lower_v'], $this->svgPaths['ps_lower_v']] = $compute(self::TEETH_LOWER, 'vestibular', 1, 100);
+        [$this->svgPaths['mg_lower_l'], $this->svgPaths['ps_lower_l']] = $compute(self::TEETH_LOWER, 'palatino', 1, 100);
     }
 
     protected function calculateAverages(array $enrichedMeasurements): array
@@ -198,5 +206,24 @@ class Show extends Component
             'avg_ps' => $count > 0 ? round($totalPS / $count, 1) : 0,
             'avg_nic' => $count > 0 ? round($totalNIC / $count, 1) : 0,
         ];
+    }
+
+    protected function getImplantPaths($tooth, $implantType): array
+    {
+        if (!$implantType) {
+            return ['v' => null, 'l' => null];
+        }
+
+        if ($implantType != 3) {
+            return ['v' => null, 'l' => null];
+        }
+
+        $n = (int) $tooth;
+        $upper = ($n >= 11 && $n <= 18) || ($n >= 21 && $n <= 28);
+
+        $pathV = "/implantes/gris/i{$tooth}" . ($upper ? '' : 'b') . ".png";
+        $pathL = "/implantes/gris/i{$tooth}" . ($upper ? 'b' : '') . ".png";
+
+        return ['v' => $pathV, 'l' => $pathL];
     }
 }

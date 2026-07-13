@@ -29,6 +29,7 @@ class Create extends Component
     public $measurements = [];
     public $avg_ps = 0;
     public $avg_nic = 0;
+    public $selectedTooth = null;
 
     #[Locked]
     public $patients = [];
@@ -130,6 +131,9 @@ class Create extends Component
                 'root_canal_status' => null,
                 'intraradicular_post' => false,
                 'indications' => null,
+                'indications_s' => false,
+                'indications_h' => false,
+                'indications_p' => false,
                 'mobility' => null,
                 'abscess' => false,
                 'fistula' => false,
@@ -157,7 +161,7 @@ class Create extends Component
 
     public function computeSvgPaths(): void
     {
-        $svgPath = function($teeth, $face, $baseY, $pxPerMm, $type) {
+        $svgPath = function($teeth, $face, $baseY, $pxPerMm, $type, $direction = 1) {
             $points = [];
             $firstIdx = null;
             $lastIdx = null;
@@ -178,13 +182,13 @@ class Create extends Component
                 $x = ($i < 8 ? (58 + $i * 36) : (356 + ($i - 8) * 36));
                 $y = $baseY;
                 if ($type === 'mg') {
-                    $y = $baseY + ($avg * $pxPerMm);
+                    $y = $baseY + $direction * ($avg * $pxPerMm);
                 } elseif ($type === 'ps') {
                     $mgMes = is_numeric($site['mesial']['mg'] ?? null) ? (float) $site['mesial']['mg'] : 0;
                     $mgCen = is_numeric($site['central']['mg'] ?? null) ? (float) $site['central']['mg'] : 0;
                     $mgDis = is_numeric($site['distal']['mg'] ?? null) ? (float) $site['distal']['mg'] : 0;
                     $mgAvg = ($mgMes + $mgCen + $mgDis) / 3;
-                    $y = $baseY + ($mgAvg * $pxPerMm) + ($avg * $pxPerMm);
+                    $y = $baseY + $direction * (($mgAvg * $pxPerMm) + ($avg * $pxPerMm));
                 }
 
                 if ($firstIdx === null) {
@@ -209,14 +213,14 @@ class Create extends Component
         };
 
         $this->svgPaths = [
-            'mg_upper_v' => $svgPath(self::TEETH_UPPER, 'vestibular', 110, 3, 'mg'),
-            'ps_upper_v' => $svgPath(self::TEETH_UPPER, 'vestibular', 110, 3, 'ps'),
-            'mg_upper_p' => $svgPath(self::TEETH_UPPER, 'palatino', 110, 3, 'mg'),
-            'ps_upper_p' => $svgPath(self::TEETH_UPPER, 'palatino', 110, 3, 'ps'),
-            'mg_lower_v' => $svgPath(self::TEETH_LOWER, 'vestibular', 110, 3, 'mg'),
-            'ps_lower_v' => $svgPath(self::TEETH_LOWER, 'vestibular', 110, 3, 'ps'),
-            'mg_lower_l' => $svgPath(self::TEETH_LOWER, 'palatino', 110, 3, 'mg'),
-            'ps_lower_l' => $svgPath(self::TEETH_LOWER, 'palatino', 110, 3, 'ps'),
+            'mg_upper_v' => $svgPath(self::TEETH_UPPER, 'vestibular', 110, 3, 'mg', -1),
+            'ps_upper_v' => $svgPath(self::TEETH_UPPER, 'vestibular', 110, 3, 'ps', -1),
+            'mg_upper_p' => $svgPath(self::TEETH_UPPER, 'palatino', 110, 3, 'mg', -1),
+            'ps_upper_p' => $svgPath(self::TEETH_UPPER, 'palatino', 110, 3, 'ps', -1),
+            'mg_lower_v' => $svgPath(self::TEETH_LOWER, 'vestibular', 100, 3, 'mg'),
+            'ps_lower_v' => $svgPath(self::TEETH_LOWER, 'vestibular', 100, 3, 'ps'),
+            'mg_lower_l' => $svgPath(self::TEETH_LOWER, 'palatino', 100, 3, 'mg'),
+            'ps_lower_l' => $svgPath(self::TEETH_LOWER, 'palatino', 100, 3, 'ps'),
         ];
     }
 
@@ -323,7 +327,11 @@ class Create extends Component
                     'to_extract' => $data['to_extract'] ?? false,
                     'root_canal_status' => $data['root_canal_status'] ?? null,
                     'intraradicular_post' => $data['intraradicular_post'] ?? false,
-                    'indications' => $data['indications'] ?? null,
+                    'indications' => implode(',', array_filter([
+                        $data['indications_s'] ?? false ? 's' : null,
+                        $data['indications_h'] ?? false ? 'h' : null,
+                        $data['indications_p'] ?? false ? 'p' : null,
+                    ])) ?: null,
                     'mobility' => $data['mobility'] ?? null,
                     'abrasion' => $data['abrasion'] ?? false,
                     'erosion' => $data['erosion'] ?? false,

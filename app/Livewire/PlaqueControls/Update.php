@@ -3,6 +3,7 @@
 namespace App\Livewire\PlaqueControls;
 
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 use App\Models\PlaqueControl;
 use App\Models\PlaqueControlTooth;
 use App\Models\BleedingRecord;
@@ -31,8 +32,11 @@ class Update extends Component
     public $historyControls = [];
     public $showBleeding = false;
 
+    #[Locked]
     public $patients = [];
+    #[Locked]
     public $students = [];
+    #[Locked]
     public $teachers = [];
 
     protected function rules()
@@ -247,11 +251,8 @@ class Update extends Component
         $permanentLower = ['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'];
 
         return view('livewire.plaque-controls.update', [
-            'isStudent' => $this->isStudent,
-            'isTeacher' => $this->isTeacher,
             'permanentUpper' => $permanentUpper,
             'permanentLower' => $permanentLower,
-            'plaqueIndex' => $this->plaqueIndex,
         ]);
     }
 }

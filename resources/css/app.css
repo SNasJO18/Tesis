@@ -64,3 +64,8 @@ select:focus[data-flux-control] {
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */
+
+/* Remove white background from implant PNGs rendered inside SVG */
+svg image[href*="implantes"] {
+    filter: url(#removeWhite);
+}

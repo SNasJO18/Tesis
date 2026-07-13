@@ -9,37 +9,15 @@ $toothImgL = function($tooth) {
     $upper = ($n >= 11 && $n <= 18) || ($n >= 21 && $n <= 28);
     return $upper ? "/dientes/DIENTES/Superiores/SP{$tooth}.png" : "/dientes/DIENTES/Inferiores/IL{$tooth}.png";
 };
-$implantImg = function($tooth, $implantType) {
-    if (!$implantType) return null;
-    $colorMap = [1 => 'rojo', 2 => 'verde', 3 => 'gris'];
-    $prefixMap = [1 => 'r_', 2 => 'g_', 3 => ''];
-    $color = $colorMap[$implantType] ?? null;
-    $prefix = $prefixMap[$implantType] ?? '';
-    if (!$color) return null;
-    $n = (int)$tooth;
-    $quadrant = match(true) {
-        $n >= 11 && $n <= 18 => 1,
-        $n >= 21 && $n <= 28 => 2,
-        $n >= 31 && $n <= 38 => 3,
-        $n >= 41 && $n <= 48 => 4,
-        default => 0,
-    };
-    $face = ($n >= 11 && $n <= 28) ? 'p' : 'l';
-    return "/implantes/{$color}/img_implants_{$prefix}{$quadrant}_{$tooth}{$face}.png";
-};
 
 $upperVestibularRows = [
-    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
-    ['type'=>'checkbox','label'=>'AB','field'=>'abrasion'],
-    ['type'=>'checkbox','label'=>'ER','field'=>'erosion'],
-    ['type'=>'checkbox','label'=>'AT','field'=>'attrition'],
+    ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
     ['type'=>'checkbox','label'=>'F','field'=>'fracture'],
-    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
-    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
-    ['type'=>'checkbox','label'=>'Empaq','field'=>'food_impaction'],
-    ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
-    ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[1=>'R',2=>'V',3=>'G']],
-    ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'','realizado'=>'R','por_realizar'=>'P','defectuoso'=>'D']],
+    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
+    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'--','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
+    ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'--','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
+    ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[3=>'Gris',4=>'Azul']],
+    ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'--','por_realizar'=>'P','realizado'=>'R','en_proceso'=>'E']],
     ['type'=>'checkbox','label'=>'Pernos','field'=>'intraradicular_post'],
     ['type'=>'triple-number','label'=>'EA','field'=>'ea','readonly'=>false],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
@@ -53,21 +31,17 @@ $palatinoRows = [
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
     ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
-    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
+    ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
 ];
 
 $lowerVestibularRows = [
-    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
-    ['type'=>'checkbox','label'=>'AB','field'=>'abrasion'],
-    ['type'=>'checkbox','label'=>'ER','field'=>'erosion'],
-    ['type'=>'checkbox','label'=>'AT','field'=>'attrition'],
+    ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
     ['type'=>'checkbox','label'=>'F','field'=>'fracture'],
-    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
-    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
-    ['type'=>'checkbox','label'=>'Empaq','field'=>'food_impaction'],
-    ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
-    ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[1=>'R',2=>'V',3=>'G']],
-    ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'','realizado'=>'R','por_realizar'=>'P','defectuoso'=>'D']],
+    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
+    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'--','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
+    ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'--','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
+    ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[3=>'Gris',4=>'Azul']],
+    ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'--','por_realizar'=>'P','realizado'=>'R','en_proceso'=>'E']],
     ['type'=>'checkbox','label'=>'Pernos','field'=>'intraradicular_post'],
     ['type'=>'triple-number','label'=>'EA','field'=>'ea','readonly'=>false],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
@@ -78,14 +52,23 @@ $lowerVestibularRows = [
 ];
 
 $lingualRows = [
-    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
+    ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
     ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
 ];
 
-$impLabels = [1 => 'R', 2 => 'V', 3 => 'G'];
-$rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
+$impLabels = [3 => 'Gris', 4 => 'Azul'];
+$rcaLabels = ['por_realizar' => 'P', 'realizado' => 'R', 'en_proceso' => 'E'];
+$indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
+    's' => $m['indications_s'] ?? false,
+    'h' => $m['indications_h'] ?? false,
+    'p' => $m['indications_p'] ?? false,
+    'ab' => $m['abrasion'] ?? false,
+    'er' => $m['erosion'] ?? false,
+    'at' => $m['attrition'] ?? false,
+    'em' => $m['food_impaction'] ?? false,
+])->toArray();
 @endphp
 
 <div>
@@ -188,8 +171,24 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                                 <span>{{ $rcaLabels[$rcaVal] ?? '-' }}</span>
                                             @elseif($rowType === 'checkbox')
                                                 <span>{{ ($ctx[$row['field']] ?? false) ? 'Sí' : '-' }}</span>
-                                            @elseif($rowType === 'select-indications')
-                                                <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
+                                            @elseif($rowType === 'btn-indic-modal')
+                                                @php
+                                                    $p = [];
+                                                    if ($ctx['indications_s'] ?? false) $p[] = 's';
+                                                    if ($ctx['indications_h'] ?? false) $p[] = 'h';
+                                                    if ($ctx['indications_p'] ?? false) $p[] = 'p';
+                                                    $is = $p ? implode(',', $p) : '';
+                                                    $ex = [];
+                                                    if ($ctx['abrasion'] ?? false) $ex[] = 'AB';
+                                                    if ($ctx['erosion'] ?? false) $ex[] = 'ER';
+                                                    if ($ctx['attrition'] ?? false) $ex[] = 'AT';
+                                                    if ($ctx['food_impaction'] ?? false) $ex[] = 'E';
+                                                    $s = trim("$is " . implode(' ', $ex));
+                                                @endphp
+                                                <button type="button" @click="showIndic = true; selectedToothShow = '{{ $tooth }}'"
+                                                        class="text-xs bg-blue-100 dark:bg-blue-900 px-1.5 py-0.5 rounded">
+                                                    {{ $s ?: '...' }}
+                                                </button>
                                             @elseif(in_array($rowType, ['select-movility','select-malpos','select-furca','select-seibert']))
                                                 <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
                                             @elseif($rowType === 'triple-number')
@@ -221,13 +220,6 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
 
                         <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
                         <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                        @for($gy = 60; $gy <= 150; $gy += 10)
-                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
-                        @endfor
-
-                        <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#6366f1">Cuadrante 1 (Sup. Der.)</text>
-                        <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#8b5cf6">Cuadrante 2 (Sup. Izq.)</text>
-
                         @foreach($permanentUpper as $i => $tooth)
                             @php
                                 $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
@@ -237,14 +229,12 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 $toExtract = $enrichedMeasurements[$tooth]['to_extract'] ?? false;
                                 $hasAbscess = $enrichedMeasurements[$tooth]['abscess'] ?? false;
                                 $hasFistula = $enrichedMeasurements[$tooth]['fistula'] ?? false;
-                                $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                                $rootCanal = $enrichedMeasurements[$tooth]['root_canal_status'] ?? null;
+                                $impPathV = $enrichedMeasurements[$tooth]['implant_path_v'] ?? null;
                             @endphp
                             <g class="tooth-g">
-                                <image href="{{ $toothImgV($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
-
-                                @if($impPath)
-                                    <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
-                                @endif
+                                @php $imgSrc = $impPathV ?: $toothImgV($tooth); @endphp
+                                <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
 
                                 @if($isAbsent)
                                     <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -253,6 +243,15 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 @if($toExtract)
                                     <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
                                     <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($rootCanal === 'por_realizar')
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @elseif($rootCanal === 'realizado')
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                @elseif($rootCanal === 'en_proceso')
+                                    <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 - 3 }}" y2="{{ $y + 2 }}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                                    <line x1="{{ $x + $w/2 + 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
                                 @endif
 
                                 @if($hasAbscess)
@@ -267,6 +266,9 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
                             </g>
                         @endforeach
+                        @for($gy = 60; $gy <= 150; $gy += 10)
+                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                        @endfor
                         @if($svgPaths['mg_upper_v'])
                             <path d="{{ $svgPaths['mg_upper_v'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                         @endif
@@ -277,8 +279,6 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                 </div>
 
                 {{-- SVG ARCADA SUPERIOR PALATINO --}}
-                <h3 class="text-md font-semibold text-gray-800 dark:text-gray-200 mb-2 mt-6">Arcada Superior - Vista Palatino</h3>
-
                 <div class="overflow-x-auto pb-2">
                     <svg viewBox="0 0 650 200" class="block mx-auto" xmlns="http://www.w3.org/2000/svg" style="width: 85%;">
                         <defs>
@@ -291,13 +291,6 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
 
                         <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
                         <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                        @for($gy = 60; $gy <= 150; $gy += 10)
-                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
-                        @endfor
-
-                        <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#6366f1">Cuadrante 1 (Sup. Der.)</text>
-                        <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#8b5cf6">Cuadrante 2 (Sup. Izq.)</text>
-
                         @foreach($permanentUpper as $i => $tooth)
                             @php
                                 $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
@@ -307,14 +300,12 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 $toExtract = $enrichedMeasurements[$tooth]['to_extract'] ?? false;
                                 $hasAbscess = $enrichedMeasurements[$tooth]['abscess'] ?? false;
                                 $hasFistula = $enrichedMeasurements[$tooth]['fistula'] ?? false;
-                                $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                                $rootCanal = $enrichedMeasurements[$tooth]['root_canal_status'] ?? null;
+                                $impPathL = $enrichedMeasurements[$tooth]['implant_path_l'] ?? null;
                             @endphp
                             <g class="tooth-g">
-                                <image href="{{ $toothImgL($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
-
-                                @if($impPath)
-                                    <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
-                                @endif
+                                @php $imgSrc = $impPathL ?: $toothImgL($tooth); @endphp
+                                <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
 
                                 @if($isAbsent)
                                     <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -323,6 +314,15 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 @if($toExtract)
                                     <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
                                     <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($rootCanal === 'por_realizar')
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @elseif($rootCanal === 'realizado')
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                @elseif($rootCanal === 'en_proceso')
+                                    <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 - 3 }}" y2="{{ $y + 2 }}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                                    <line x1="{{ $x + $w/2 + 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
                                 @endif
 
                                 @if($hasAbscess)
@@ -337,6 +337,9 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
                             </g>
                         @endforeach
+                        @for($gy = 60; $gy <= 150; $gy += 10)
+                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                        @endfor
                         @if($svgPaths['mg_upper_p'])
                             <path d="{{ $svgPaths['mg_upper_p'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                         @endif
@@ -372,8 +375,24 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                             $rowType = $row['type'];
                                         @endphp
                                         <td>
-                                            @if($rowType === 'select-indications')
-                                                <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
+                                            @if($rowType === 'btn-indic-modal')
+                                                @php
+                                                    $p = [];
+                                                    if ($ctx['indications_s'] ?? false) $p[] = 's';
+                                                    if ($ctx['indications_h'] ?? false) $p[] = 'h';
+                                                    if ($ctx['indications_p'] ?? false) $p[] = 'p';
+                                                    $is = $p ? implode(',', $p) : '';
+                                                    $ex = [];
+                                                    if ($ctx['abrasion'] ?? false) $ex[] = 'AB';
+                                                    if ($ctx['erosion'] ?? false) $ex[] = 'ER';
+                                                    if ($ctx['attrition'] ?? false) $ex[] = 'AT';
+                                                    if ($ctx['food_impaction'] ?? false) $ex[] = 'E';
+                                                    $s = trim("$is " . implode(' ', $ex));
+                                                @endphp
+                                                <button type="button" @click="showIndic = true; selectedToothShow = '{{ $tooth }}'"
+                                                        class="text-xs bg-blue-100 dark:bg-blue-900 px-1.5 py-0.5 rounded">
+                                                    {{ $s ?: '...' }}
+                                                </button>
                                             @elseif($rowType === 'triple-number')
                                                 <div class="triple-input-ro">
                                                     <span>{{ ($ctx['palatino']['mesial'][$row['field']] ?? null) !== null && ($ctx['palatino']['mesial'][$row['field']] ?? null) !== '' ? $ctx['palatino']['mesial'][$row['field']] : '-' }}</span>
@@ -436,8 +455,24 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                                 <span>{{ $rcaLabels[$rcaVal] ?? '-' }}</span>
                                             @elseif($rowType === 'checkbox')
                                                 <span>{{ ($ctx[$row['field']] ?? false) ? 'Sí' : '-' }}</span>
-                                            @elseif($rowType === 'select-indications')
-                                                <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
+                                            @elseif($rowType === 'btn-indic-modal')
+                                                @php
+                                                    $p = [];
+                                                    if ($ctx['indications_s'] ?? false) $p[] = 's';
+                                                    if ($ctx['indications_h'] ?? false) $p[] = 'h';
+                                                    if ($ctx['indications_p'] ?? false) $p[] = 'p';
+                                                    $is = $p ? implode(',', $p) : '';
+                                                    $ex = [];
+                                                    if ($ctx['abrasion'] ?? false) $ex[] = 'AB';
+                                                    if ($ctx['erosion'] ?? false) $ex[] = 'ER';
+                                                    if ($ctx['attrition'] ?? false) $ex[] = 'AT';
+                                                    if ($ctx['food_impaction'] ?? false) $ex[] = 'E';
+                                                    $s = trim("$is " . implode(' ', $ex));
+                                                @endphp
+                                                <button type="button" @click="showIndic = true; selectedToothShow = '{{ $tooth }}'"
+                                                        class="text-xs bg-blue-100 dark:bg-blue-900 px-1.5 py-0.5 rounded">
+                                                    {{ $s ?: '...' }}
+                                                </button>
                                             @elseif(in_array($rowType, ['select-movility','select-malpos','select-furca','select-seibert']))
                                                 <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
                                             @elseif($rowType === 'triple-number')
@@ -469,13 +504,6 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
 
                         <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
                         <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                        @for($gy = 60; $gy <= 150; $gy += 10)
-                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
-                        @endfor
-
-                        <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#059669">Cuadrante 4 (Inf. Der.)</text>
-                        <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#0891b2">Cuadrante 3 (Inf. Izq.)</text>
-
                         @foreach($permanentLower as $i => $tooth)
                             @php
                                 $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
@@ -485,14 +513,12 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 $toExtract = $enrichedMeasurements[$tooth]['to_extract'] ?? false;
                                 $hasAbscess = $enrichedMeasurements[$tooth]['abscess'] ?? false;
                                 $hasFistula = $enrichedMeasurements[$tooth]['fistula'] ?? false;
-                                $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                                $rootCanal = $enrichedMeasurements[$tooth]['root_canal_status'] ?? null;
+                                $impPathV = $enrichedMeasurements[$tooth]['implant_path_v'] ?? null;
                             @endphp
                             <g class="tooth-g">
-                                <image href="{{ $toothImgV($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
-
-                                @if($impPath)
-                                    <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
-                                @endif
+                                @php $imgSrc = $impPathV ?: $toothImgV($tooth); @endphp
+                                <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
 
                                 @if($isAbsent)
                                     <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -501,6 +527,15 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 @if($toExtract)
                                     <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
                                     <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($rootCanal === 'por_realizar')
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @elseif($rootCanal === 'realizado')
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                @elseif($rootCanal === 'en_proceso')
+                                    <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 - 3 }}" y2="{{ $y + $h - 2 }}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                                    <line x1="{{ $x + $w/2 + 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
                                 @endif
 
                                 @if($hasAbscess)
@@ -515,6 +550,9 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
                             </g>
                         @endforeach
+                        @for($gy = 60; $gy <= 150; $gy += 10)
+                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                        @endfor
                         @if($svgPaths['mg_lower_v'])
                             <path d="{{ $svgPaths['mg_lower_v'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                         @endif
@@ -539,13 +577,6 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
 
                         <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
                         <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                        @for($gy = 60; $gy <= 150; $gy += 10)
-                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
-                        @endfor
-
-                        <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#059669">Cuadrante 4 (Inf. Der.)</text>
-                        <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#0891b2">Cuadrante 3 (Inf. Izq.)</text>
-
                         @foreach($permanentLower as $i => $tooth)
                             @php
                                 $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
@@ -555,14 +586,12 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 $toExtract = $enrichedMeasurements[$tooth]['to_extract'] ?? false;
                                 $hasAbscess = $enrichedMeasurements[$tooth]['abscess'] ?? false;
                                 $hasFistula = $enrichedMeasurements[$tooth]['fistula'] ?? false;
-                                $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                                $rootCanal = $enrichedMeasurements[$tooth]['root_canal_status'] ?? null;
+                                $impPathL = $enrichedMeasurements[$tooth]['implant_path_l'] ?? null;
                             @endphp
                             <g class="tooth-g">
-                                <image href="{{ $toothImgL($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
-
-                                @if($impPath)
-                                    <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
-                                @endif
+                                @php $imgSrc = $impPathL ?: $toothImgL($tooth); @endphp
+                                <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
 
                                 @if($isAbsent)
                                     <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -571,6 +600,15 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 @if($toExtract)
                                     <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
                                     <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @endif
+
+                                @if($rootCanal === 'por_realizar')
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                @elseif($rootCanal === 'realizado')
+                                    <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                @elseif($rootCanal === 'en_proceso')
+                                    <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 - 3 }}" y2="{{ $y + $h - 2 }}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                                    <line x1="{{ $x + $w/2 + 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
                                 @endif
 
                                 @if($hasAbscess)
@@ -585,6 +623,9 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                 <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
                             </g>
                         @endforeach
+                        @for($gy = 60; $gy <= 150; $gy += 10)
+                            <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                        @endfor
                         @if($svgPaths['mg_lower_l'])
                             <path d="{{ $svgPaths['mg_lower_l'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                         @endif
@@ -620,8 +661,24 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                                             $rowType = $row['type'];
                                         @endphp
                                         <td>
-                                            @if($rowType === 'select-indications')
-                                                <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
+                                            @if($rowType === 'btn-indic-modal')
+                                                @php
+                                                    $p = [];
+                                                    if ($ctx['indications_s'] ?? false) $p[] = 's';
+                                                    if ($ctx['indications_h'] ?? false) $p[] = 'h';
+                                                    if ($ctx['indications_p'] ?? false) $p[] = 'p';
+                                                    $is = $p ? implode(',', $p) : '';
+                                                    $ex = [];
+                                                    if ($ctx['abrasion'] ?? false) $ex[] = 'AB';
+                                                    if ($ctx['erosion'] ?? false) $ex[] = 'ER';
+                                                    if ($ctx['attrition'] ?? false) $ex[] = 'AT';
+                                                    if ($ctx['food_impaction'] ?? false) $ex[] = 'E';
+                                                    $s = trim("$is " . implode(' ', $ex));
+                                                @endphp
+                                                <button type="button" @click="showIndic = true; selectedToothShow = '{{ $tooth }}'"
+                                                        class="text-xs bg-blue-100 dark:bg-blue-900 px-1.5 py-0.5 rounded">
+                                                    {{ $s ?: '...' }}
+                                                </button>
                                             @elseif($rowType === 'triple-number')
                                                 <div class="triple-input-ro">
                                                     <span>{{ ($ctx['palatino']['mesial'][$row['field']] ?? null) !== null && ($ctx['palatino']['mesial'][$row['field']] ?? null) !== '' ? $ctx['palatino']['mesial'][$row['field']] : '-' }}</span>
@@ -638,6 +695,40 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
                     </table>
                 </div>
             </div>
+
+            {{-- INDIC MODAL --}}
+            <div x-cloak x-show="showIndic" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+                 @click.self="showIndic = false" x-effect="console.log('showIndic changed:', showIndic)">
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">
+                            Indicaciones - Diente <span x-text="selectedToothShow"></span>
+                        </h3>
+                        <button type="button" @click="showIndic = false" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+                    </div>
+                    <template x-if="selectedToothShow && indicData[selectedToothShow]">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Exudado</p>
+                            <div class="flex gap-4 mb-4">
+                                <span class="text-sm">S: <strong x-text="indicData[selectedToothShow].s ? 'Sí' : '-'"></strong></span>
+                                <span class="text-sm">H: <strong x-text="indicData[selectedToothShow].h ? 'Sí' : '-'"></strong></span>
+                                <span class="text-sm">P: <strong x-text="indicData[selectedToothShow].p ? 'Sí' : '-'"></strong></span>
+                            </div>
+                            <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Hallazgos</p>
+                            <div class="flex gap-4">
+                                <span class="text-sm">AB: <strong x-text="indicData[selectedToothShow].ab ? 'Sí' : '-'"></strong></span>
+                                <span class="text-sm">ER: <strong x-text="indicData[selectedToothShow].er ? 'Sí' : '-'"></strong></span>
+                                <span class="text-sm">AT: <strong x-text="indicData[selectedToothShow].at ? 'Sí' : '-'"></strong></span>
+                                <span class="text-sm">Empaq: <strong x-text="indicData[selectedToothShow].em ? 'Sí' : '-'"></strong></span>
+                            </div>
+                        </div>
+                    </template>
+                    <template x-if="!selectedToothShow || !indicData[selectedToothShow]">
+                        <p class="text-sm text-gray-400">No hay datos para este diente.</p>
+                    </template>
+                </div>
+            </div>
+            </div> {{-- close x-data indic wrapper --}}
 
             {{-- FOOTER PROMEDIOS --}}
             <div class="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg flex flex-wrap justify-center gap-8 text-sm font-medium mb-6">
@@ -715,5 +806,18 @@ $rcaLabels = ['realizado' => 'R', 'por_realizar' => 'P', 'defectuoso' => 'D'];
 }
 .dark .perio-table th {
     background-color: #374151;
+}
+.dark .perio-table td {
+    background-color: #1f2937;
+}
+.dark .perio-table input[type="number"],
+.dark .perio-table input[type="text"],
+.dark .perio-table select,
+.dark .perio-table .triple-input-ro span {
+    color: white;
+}
+.dark .perio-table select option {
+    background-color: #374151;
+    color: white;
 }
 </style>

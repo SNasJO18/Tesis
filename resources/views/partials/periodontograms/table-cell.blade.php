@@ -4,35 +4,49 @@
         <input type="checkbox" wire:model.live="measurements.{{ $tooth }}.to_extract"> E
     </div>
 @elseif($row['type'] === 'select-implant')
-    <select wire:model="measurements.{{ $tooth }}.{{ $row['field'] }}">
-        <option value=""></option>
-        <option value="1">R</option>
-        <option value="2">V</option>
-        <option value="3">G</option>
+    <select wire:model="measurements.{{ $tooth }}.{{ $row['field'] }}"
+            class="dark:bg-gray-800 dark:text-white dark:border-gray-600">
+        <option value="">--</option>
+        <option value="3">Gris</option>
+        <option value="4">Azul</option>
     </select>
 @elseif($row['type'] === 'select-conducto')
-    <select wire:model="measurements.{{ $tooth }}.{{ $row['field'] }}">
-        <option value=""></option>
-        <option value="realizado">R</option>
+    <select wire:model="measurements.{{ $tooth }}.{{ $row['field'] }}"
+            class="dark:bg-gray-800 dark:text-white dark:border-gray-600">
+        <option value="">--</option>
         <option value="por_realizar">P</option>
-        <option value="defectuoso">D</option>
+        <option value="realizado">R</option>
+        <option value="en_proceso">E</option>
     </select>
 @elseif($row['type'] === 'checkbox')
     <input type="checkbox" wire:model="measurements.{{ $tooth }}.{{ $row['field'] }}">
-@elseif($row['type'] === 'select-indications')
-    <select wire:model="measurements.{{ $tooth }}.{{ $row['field'] }}">
-        <option value=""></option>
-        <option value="s">s</option>
-        <option value="h">h</option>
-        <option value="p">p</option>
-    </select>
+@elseif($row['type'] === 'btn-indic-modal')
+    @php
+        $m = $measurements[$tooth] ?? [];
+        $parts = [];
+        if ($m['indications_s'] ?? false) $parts[] = 's';
+        if ($m['indications_h'] ?? false) $parts[] = 'h';
+        if ($m['indications_p'] ?? false) $parts[] = 'p';
+        $indicStr = $parts ? implode(',', $parts) : '';
+        $extra = [];
+        if ($m['abrasion'] ?? false) $extra[] = 'AB';
+        if ($m['erosion'] ?? false) $extra[] = 'ER';
+        if ($m['attrition'] ?? false) $extra[] = 'AT';
+        if ($m['food_impaction'] ?? false) $extra[] = 'E';
+        $summary = trim("$indicStr " . implode(' ', $extra));
+    @endphp
+    <button type="button" wire:click="$set('selectedTooth', '{{ $tooth }}')"
+            class="text-xs bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 px-1.5 py-0.5 rounded">
+        {{ $summary ?: '...' }}
+    </button>
 @elseif(in_array($row['type'], ['select-movility','select-malpos','select-furca','select-seibert']))
     @php
         $isFurcaDisabled = $row['type'] === 'select-furca' && !($teethMeta[$tooth]['multiradicular'] ?? false);
         $isSeibertDisabled = $row['type'] === 'select-seibert' && !($measurements[$tooth]['absent'] ?? false);
     @endphp
-    <select wire:model="measurements.{{ $tooth }}.{{ $row['field'] }}" {{ $isFurcaDisabled || $isSeibertDisabled ? 'disabled' : '' }}>
-        <option value=""></option>
+    <select wire:model="measurements.{{ $tooth }}.{{ $row['field'] }}"
+            class="dark:bg-gray-800 dark:text-white dark:border-gray-600"
+            {{ $isFurcaDisabled || $isSeibertDisabled ? 'disabled' : '' }}>
         @foreach($row['options'] as $val => $label)
             <option value="{{ $val }}">{{ $label }}</option>
         @endforeach

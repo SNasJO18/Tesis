@@ -6,6 +6,7 @@
     $toExtract = $measurements[$tooth]['to_extract'] ?? false;
     $hasAbscess = $measurements[$tooth]['abscess'] ?? false;
     $hasFistula = $measurements[$tooth]['fistula'] ?? false;
+    $rootCanal = $measurements[$tooth]['root_canal_status'] ?? null;
     $impPath = $impType ? $implantImg($tooth, $impType) : null;
 @endphp
 <g class="tooth-g" wire:key="tooth-{{ $tooth }}" @click="sel = '{{ $tooth }}'">
@@ -23,6 +24,15 @@
     @if($toExtract)
         <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
         <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+    @endif
+
+    @if($rootCanal === 'por_realizar')
+        <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+    @elseif($rootCanal === 'realizado')
+        <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+    @elseif($rootCanal === 'en_proceso')
+        <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 - 3 }}" y2="{{ $y + 2 }}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="{{ $x + $w/2 + 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
     @endif
 
     @if($hasAbscess)

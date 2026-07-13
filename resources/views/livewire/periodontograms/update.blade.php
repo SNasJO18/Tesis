@@ -1,4 +1,4 @@
-@php
+﻿@php
 $toothImgV = function($tooth) {
     $n = (int)$tooth;
     $upper = ($n >= 11 && $n <= 18) || ($n >= 21 && $n <= 28);
@@ -9,37 +9,22 @@ $toothImgL = function($tooth) {
     $upper = ($n >= 11 && $n <= 18) || ($n >= 21 && $n <= 28);
     return $upper ? "/dientes/DIENTES/Superiores/SP{$tooth}.png" : "/dientes/DIENTES/Inferiores/IL{$tooth}.png";
 };
-$implantImg = function($tooth, $implantType) {
-    if (!$implantType) return null;
-    $colorMap = [1 => 'rojo', 2 => 'verde', 3 => 'gris'];
-    $prefixMap = [1 => 'r_', 2 => 'g_', 3 => ''];
-    $color = $colorMap[$implantType] ?? null;
-    $prefix = $prefixMap[$implantType] ?? '';
-    if (!$color) return null;
+$implantImg = function($tooth, $implantType, $view = 'vestibular') {
+    if ($implantType != 3) return null;
     $n = (int)$tooth;
-    $quadrant = match(true) {
-        $n >= 11 && $n <= 18 => 1,
-        $n >= 21 && $n <= 28 => 2,
-        $n >= 31 && $n <= 38 => 3,
-        $n >= 41 && $n <= 48 => 4,
-        default => 0,
-    };
-    $face = ($n >= 11 && $n <= 28) ? 'p' : 'l';
-    return "/implantes/{$color}/img_implants_{$prefix}{$quadrant}_{$tooth}{$face}.png";
+    $upper = ($n >= 11 && $n <= 18) || ($n >= 21 && $n <= 28);
+    $usaB = ($upper && $view === 'palatino') || (!$upper && $view === 'vestibular');
+    return "/implantes/gris/i{$tooth}" . ($usaB ? 'b' : '') . ".png";
 };
 
 $upperVestibularRows = [
-    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
-    ['type'=>'checkbox','label'=>'AB','field'=>'abrasion'],
-    ['type'=>'checkbox','label'=>'ER','field'=>'erosion'],
-    ['type'=>'checkbox','label'=>'AT','field'=>'attrition'],
+    ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
     ['type'=>'checkbox','label'=>'F','field'=>'fracture'],
-    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
-    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
-    ['type'=>'checkbox','label'=>'Empaq','field'=>'food_impaction'],
-    ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
-    ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[1=>'R',2=>'V',3=>'G']],
-    ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'','realizado'=>'R','por_realizar'=>'P','defectuoso'=>'D']],
+    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
+    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'--','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
+    ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'--','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
+    ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[3=>'Gris',4=>'Azul']],
+    ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'--','por_realizar'=>'P','realizado'=>'R','en_proceso'=>'E']],
     ['type'=>'checkbox','label'=>'Pernos','field'=>'intraradicular_post'],
     ['type'=>'triple-number','label'=>'EA','field'=>'ea','readonly'=>false],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
@@ -53,21 +38,17 @@ $palatinoRows = [
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
     ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
-    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
+    ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
 ];
 
 $lowerVestibularRows = [
-    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
-    ['type'=>'checkbox','label'=>'AB','field'=>'abrasion'],
-    ['type'=>'checkbox','label'=>'ER','field'=>'erosion'],
-    ['type'=>'checkbox','label'=>'AT','field'=>'attrition'],
+    ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
     ['type'=>'checkbox','label'=>'F','field'=>'fracture'],
-    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
-    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
-    ['type'=>'checkbox','label'=>'Empaq','field'=>'food_impaction'],
-    ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
-    ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[1=>'R',2=>'V',3=>'G']],
-    ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'','realizado'=>'R','por_realizar'=>'P','defectuoso'=>'D']],
+    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
+    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'--','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
+    ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'--','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
+    ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[3=>'Gris',4=>'Azul']],
+    ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'--','por_realizar'=>'P','realizado'=>'R','en_proceso'=>'E']],
     ['type'=>'checkbox','label'=>'Pernos','field'=>'intraradicular_post'],
     ['type'=>'triple-number','label'=>'EA','field'=>'ea','readonly'=>false],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
@@ -78,7 +59,7 @@ $lowerVestibularRows = [
 ];
 
 $lingualRows = [
-    ['type'=>'select-indications','label'=>'Indic','field'=>'indications'],
+    ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
     ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
@@ -199,47 +180,65 @@ $lingualRows = [
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                 </button>
                             </div>
-                            <div class="p-4 overflow-y-auto">
-                                <ol class="list-decimal list-inside space-y-1 text-sm text-gray-700 dark:text-gray-300">
-                                    <li>Dibujar en rojo el contorno gingival</li>
-                                    <li>Acentuando las alteraciones: cambio de color aumento de volumen migración apical o coronal.</li>
-                                    <li>Marcar con puntos la profundidad del sondaje y unirlos con una línea negra continua.</li>
-                                    <li>Abrasión: AB.</li>
-                                    <li>Erosión: ER.</li>
-                                    <li>Atricción: AT.</li>
-                                    <li>Fractura: F.</li>
-                                    <li>Caries: Rojo.</li>
-                                    <li>Restauraciones y obturaciones presentes: azul.</li>
-                                    <li>Restauraciones y obturaciones defectuosas o con caries de recidiva: azul con borde rojo.</li>
-                                    <li>Dientes ausentes: raya vertical azul.</li>
-                                    <li>Dientes por extraer: X en rojo.</li>
-                                    <li>Dientes para tratamiento de conducto: conducto en rojo.</li>
-                                    <li>Diente con tratamiento de conducto ya realizado: en azul.</li>
-                                    <li>Diente con tratamiento de conducto defectuoso: azul con borde rojo.</li>
-                                    <li>Movilidad dentaria horizontal I, II, III Y VERTICAL IV</li>
-                                    <li>Indicar exudado con la inicial: Hemorrágico(H) Purulento(P) y Seroso (S).</li>
-                                    <li>Pernos intrapulpares: dibujar en azul</li>
-                                    <li>Absceso:(círculo)</li>
-                                    <li>Fístula:(símbolo de prohibido)</li>
-                                    <li>Infraoclusión: extrusión, inclinación, rotación indicarlo con una flecha según la dirección del diente</li>
-                                    <li>Diastema: I I</li>
-                                    <li>Empaquetamiento de alimentos: E</li>
-                                    <li>Prótesis parcial fija: Rellenar en azul las coronas</li>
-                                    <li>Prótesis parcial removible:</li>
-                                    <li>Rebordes marginales desiguales:</li>
-                                    <li>Implante: marcar donde exista con el símbolo</li>
-                                    <li>Sobreobturación:</li>
-                                    <li>Cúspide- Embolo: acentuar en azul La Cúspide correspondiente</li>
-                                    <li>Espacio cerrado y parcialmente cerrado: (triángulo)</li>
-                                    <li>PS: Profundidad de sondaje</li>
-                                    <li>MG: Margen gingival</li>
-                                    <li>NIC: Nivel de inserción clínica</li>
-                                    <li>Cantidad EA: Encía adherida: medir 3 puntos desde mucogingival al punto donde finaliza la encia libre en mm</li>
-                                    <li>Rebordes alveolares según la clafificacion de Seibert I, II, III</li>
-                                    <li>Compromiso de furca: GRADO I (F1), II (F2), III (F3), y acentuar en azul la furca afectada</li>
-                                    <li>Fenotipo gingival: delgado, medio, grueso.</li>
-                                    <li>Observaciones indicar las alteraciones en la zona del diente afectado bucal oclusal o lingual las letras o signos explicativos deben ir en el cuadro correspondiente a cada diente</li>
-                                </ol>
+                            <div class="p-4 overflow-y-auto text-sm text-gray-700 dark:text-gray-300 space-y-3">
+                                <p class="text-xs text-gray-500 dark:text-gray-400 italic mb-2">Las abreviaturas se muestran en <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">verde</span></p>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Indicaciones (Indic)</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li>Exudado: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">S</span> Seroso, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">H</span> Hemorrágico, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">P</span> Purulento</li>
+                                        <li>Abrasión: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">AB</span></li>
+                                        <li>Erosión: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">ER</span></li>
+                                        <li>Atrición: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">AT</span></li>
+                                        <li>Empaquetamiento de alimentos: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">E</span></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Dientes</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li>Fractura: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">F</span></li>
+                                        <li>Dientes ausentes: raya vertical azul</li>
+                                        <li>Dientes por extraer: X en rojo</li>
+                                        <li>Absceso: círculo</li>
+                                        <li>Fístula: símbolo de prohibido</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Endodoncia (Conducto)</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li>Por realizar: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">P</span> (endodoncia planificada, línea rojo)</li>
+                                        <li>Realizado: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">R</span> (endodoncia terminada, línea azul)</li>
+                                        <li>En proceso: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">E</span> (tratamiento iniciado, líneas rojo y azul)</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Movilidad y posición</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li>Movilidad: horizontal <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">I</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">II</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">III</span> / vertical <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">IV</span></li>
+                                        <li>Malposición: infraoclusión, extrusión, inclinación, rotación (flecha según dirección)</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Furca e implante</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li>Compromiso de furca: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">F1</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">F2</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">F3</span> (acentuar en azul la furca afectada)</li>
+                                        <li>Implante: marcar donde exista con el símbolo</li>
+                                        <li>Pernos intrapulpares: dibujar en azul</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Mediciones</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li><span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">PS</span> Profundidad de sondaje</li>
+                                        <li><span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">MG</span> Margen gingival</li>
+                                        <li><span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">NIC</span> Nivel de inserción clínica</li>
+                                        <li><span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">EA</span> Encía adherida: medir 3 puntos desde mucogingival al punto donde finaliza la encía libre (mm)</li>
+                                        <li>Rebordes alveolares según Seibert: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">SI</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">SII</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">SIII</span></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Observaciones</p>
+                                    <p>Indicar las alteraciones en la zona del diente afectado (bucal, oclusal o lingual). Las letras o signos explicativos deben ir en el cuadro correspondiente a cada diente.</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -289,13 +288,6 @@ $lingualRows = [
 
                             <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
                             <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                            @for($gy = 60; $gy <= 150; $gy += 10)
-                                <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
-                            @endfor
-
-                            <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#6366f1">Cuadrante 1 (Sup. Der.)</text>
-                            <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#8b5cf6">Cuadrante 2 (Sup. Izq.)</text>
-
                             @foreach($permanentUpper as $i => $tooth)
                                 @php
                                     $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
@@ -305,15 +297,12 @@ $lingualRows = [
                                     $toExtract = $measurements[$tooth]['to_extract'] ?? false;
                                     $hasAbscess = $measurements[$tooth]['abscess'] ?? false;
                                     $hasFistula = $measurements[$tooth]['fistula'] ?? false;
-                                    $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                                    $rootCanal = $measurements[$tooth]['root_canal_status'] ?? null;
                                 @endphp
                                 <g class="tooth-g" wire:key="tooth-{{ $tooth }}" @click="sel = '{{ $tooth }}'">
                                     <rect class="select-ring" x="{{ $x - 3 }}" y="{{ $y - 3 }}" width="36" height="101" rx="6" fill="none" stroke="#3b82f6" stroke-width="1.5" :opacity="sel === '{{ $tooth }}' ? 1 : 0"/>
-                                    <image href="{{ $toothImgV($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;"/>
-
-                                    @if($impPath)
-                                        <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
-                                    @endif
+                                    @php $imgSrc = $impType == 3 ? $implantImg($tooth, $impType, 'vestibular') : $toothImgV($tooth); @endphp
+                                    <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;"/>
 
                                     @if($isAbsent)
                                          <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -322,6 +311,15 @@ $lingualRows = [
                                     @if($toExtract)
                                          <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
                                          <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    @endif
+
+                                    @if($rootCanal === 'por_realizar')
+                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    @elseif($rootCanal === 'realizado')
+                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                    @elseif($rootCanal === 'en_proceso')
+                                        <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 - 3 }}" y2="{{ $y + 2 }}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                                        <line x1="{{ $x + $w/2 + 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
                                     @endif
 
                                     @if($hasAbscess)
@@ -336,6 +334,9 @@ $lingualRows = [
                                     <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
                                 </g>
                             @endforeach
+                            @for($gy = 60; $gy <= 150; $gy += 10)
+                                <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                            @endfor
                             <path d="{{ $svgPaths['mg_upper_v'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                             <path d="{{ $svgPaths['ps_upper_v'] }}" stroke="#3b82f6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                         </svg>
@@ -357,13 +358,6 @@ $lingualRows = [
 
                             <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
                             <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                            @for($gy = 60; $gy <= 150; $gy += 10)
-                                <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
-                            @endfor
-
-                            <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#6366f1">Cuadrante 1 (Sup. Der.)</text>
-                            <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#8b5cf6">Cuadrante 2 (Sup. Izq.)</text>
-
                             @foreach($permanentUpper as $i => $tooth)
                                 @php
                                     $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
@@ -373,37 +367,46 @@ $lingualRows = [
                                     $toExtract = $measurements[$tooth]['to_extract'] ?? false;
                                     $hasAbscess = $measurements[$tooth]['abscess'] ?? false;
                                     $hasFistula = $measurements[$tooth]['fistula'] ?? false;
-                                    $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                                    $rootCanal = $measurements[$tooth]['root_canal_status'] ?? null;
                                 @endphp
                                 <g class="tooth-g" wire:key="tooth-{{ $tooth }}" @click="sel = '{{ $tooth }}'">
                                     <rect class="select-ring" x="{{ $x - 3 }}" y="{{ $y - 3 }}" width="36" height="101" rx="6" fill="none" stroke="#3b82f6" stroke-width="1.5" :opacity="sel === '{{ $tooth }}' ? 1 : 0"/>
-                                    <image href="{{ $toothImgL($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;"/>
-
-                                    @if($impPath)
-                                        <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
-                                    @endif
+                                    @php $imgSrc = $impType == 3 ? $implantImg($tooth, $impType, 'palatino') : $toothImgL($tooth); @endphp
+                                    <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
 
                                     @if($isAbsent)
-                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                         <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
                                     @endif
 
                                     @if($toExtract)
-                                        <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
-                                        <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                         <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                         <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    @endif
+
+                                    @if($rootCanal === 'por_realizar')
+                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    @elseif($rootCanal === 'realizado')
+                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                    @elseif($rootCanal === 'en_proceso')
+                                        <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 - 3 }}" y2="{{ $y + 2 }}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                                        <line x1="{{ $x + $w/2 + 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
                                     @endif
 
                                     @if($hasAbscess)
-                                        <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
+                                         <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
                                     @endif
 
                                     @if($hasFistula)
-                                        <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
-                                        <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + 3 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 9 }}" stroke="#000000" stroke-width="1.5"/>
+                                         <circle cx="{{ $x + $w/2 }}" cy="{{ $y + 6 }}" r="4" fill="none" stroke="#000000" stroke-width="1.5"/>
+                                         <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + 3 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + 9 }}" stroke="#000000" stroke-width="1.5"/>
                                     @endif
 
                                     <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
                                 </g>
                             @endforeach
+                            @for($gy = 60; $gy <= 150; $gy += 10)
+                                <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                            @endfor
                             <path d="{{ $svgPaths['mg_upper_p'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                             <path d="{{ $svgPaths['ps_upper_p'] }}" stroke="#3b82f6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                         </svg>
@@ -462,47 +465,65 @@ $lingualRows = [
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                 </button>
                             </div>
-                            <div class="p-4 overflow-y-auto">
-                                <ol class="list-decimal list-inside space-y-1 text-sm text-gray-700 dark:text-gray-300">
-                                    <li>Dibujar en rojo el contorno gingival</li>
-                                    <li>Acentuando las alteraciones: cambio de color aumento de volumen migración apical o coronal.</li>
-                                    <li>Marcar con puntos la profundidad del sondaje y unirlos con una línea negra continua.</li>
-                                    <li>Abrasión: AB.</li>
-                                    <li>Erosión: ER.</li>
-                                    <li>Atricción: AT.</li>
-                                    <li>Fractura: F.</li>
-                                    <li>Caries: Rojo.</li>
-                                    <li>Restauraciones y obturaciones presentes: azul.</li>
-                                    <li>Restauraciones y obturaciones defectuosas o con caries de recidiva: azul con borde rojo.</li>
-                                    <li>Dientes ausentes: raya vertical azul.</li>
-                                    <li>Dientes por extraer: X en rojo.</li>
-                                    <li>Dientes para tratamiento de conducto: conducto en rojo.</li>
-                                    <li>Diente con tratamiento de conducto ya realizado: en azul.</li>
-                                    <li>Diente con tratamiento de conducto defectuoso: azul con borde rojo.</li>
-                                    <li>Movilidad dentaria horizontal I, II, III Y VERTICAL IV</li>
-                                    <li>Indicar exudado con la inicial: Hemorrágico(H) Purulento(P) y Seroso (S).</li>
-                                    <li>Pernos intrapulpares: dibujar en azul</li>
-                                    <li>Absceso:(círculo)</li>
-                                    <li>Fístula:(símbolo de prohibido)</li>
-                                    <li>Infraoclusión: extrusión, inclinación, rotación indicarlo con una flecha según la dirección del diente</li>
-                                    <li>Diastema: I I</li>
-                                    <li>Empaquetamiento de alimentos: E</li>
-                                    <li>Prótesis parcial fija: Rellenar en azul las coronas</li>
-                                    <li>Prótesis parcial removible:</li>
-                                    <li>Rebordes marginales desiguales:</li>
-                                    <li>Implante: marcar donde exista con el símbolo</li>
-                                    <li>Sobreobturación:</li>
-                                    <li>Cúspide- Embolo: acentuar en azul La Cúspide correspondiente</li>
-                                    <li>Espacio cerrado y parcialmente cerrado: (triángulo)</li>
-                                    <li>PS: Profundidad de sondaje</li>
-                                    <li>MG: Margen gingival</li>
-                                    <li>NIC: Nivel de inserción clínica</li>
-                                    <li>Cantidad EA: Encía adherida: medir 3 puntos desde mucogingival al punto donde finaliza la encia libre en mm</li>
-                                    <li>Rebordes alveolares según la clafificacion de Seibert I, II, III</li>
-                                    <li>Compromiso de furca: GRADO I (F1), II (F2), III (F3), y acentuar en azul la furca afectada</li>
-                                    <li>Fenotipo gingival: delgado, medio, grueso.</li>
-                                    <li>Observaciones indicar las alteraciones en la zona del diente afectado bucal oclusal o lingual las letras o signos explicativos deben ir en el cuadro correspondiente a cada diente</li>
-                                </ol>
+                            <div class="p-4 overflow-y-auto text-sm text-gray-700 dark:text-gray-300 space-y-3">
+                                <p class="text-xs text-gray-500 dark:text-gray-400 italic mb-2">Las abreviaturas se muestran en <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">verde</span></p>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Indicaciones (Indic)</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li>Exudado: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">S</span> Seroso, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">H</span> Hemorrágico, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">P</span> Purulento</li>
+                                        <li>Abrasión: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">AB</span></li>
+                                        <li>Erosión: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">ER</span></li>
+                                        <li>Atrición: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">AT</span></li>
+                                        <li>Empaquetamiento de alimentos: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">E</span></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Dientes</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li>Fractura: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">F</span></li>
+                                        <li>Dientes ausentes: raya vertical azul</li>
+                                        <li>Dientes por extraer: X en rojo</li>
+                                        <li>Absceso: círculo</li>
+                                        <li>Fístula: símbolo de prohibido</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Endodoncia (Conducto)</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li>Por realizar: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">P</span> (endodoncia planificada, línea rojo)</li>
+                                        <li>Realizado: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">R</span> (endodoncia terminada, línea azul)</li>
+                                        <li>En proceso: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">E</span> (tratamiento iniciado, líneas rojo y azul)</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Movilidad y posición</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li>Movilidad: horizontal <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">I</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">II</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">III</span> / vertical <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">IV</span></li>
+                                        <li>Malposición: infraoclusión, extrusión, inclinación, rotación (flecha según dirección)</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Furca e implante</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li>Compromiso de furca: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">F1</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">F2</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">F3</span> (acentuar en azul la furca afectada)</li>
+                                        <li>Implante: marcar donde exista con el símbolo</li>
+                                        <li>Pernos intrapulpares: dibujar en azul</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Mediciones</p>
+                                    <ul class="list-disc list-inside space-y-0.5">
+                                        <li><span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">PS</span> Profundidad de sondaje</li>
+                                        <li><span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">MG</span> Margen gingival</li>
+                                        <li><span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">NIC</span> Nivel de inserción clínica</li>
+                                        <li><span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">EA</span> Encía adherida: medir 3 puntos desde mucogingival al punto donde finaliza la encía libre (mm)</li>
+                                        <li>Rebordes alveolares según Seibert: <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">SI</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">SII</span>, <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 text-xs font-bold">SIII</span></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Observaciones</p>
+                                    <p>Indicar las alteraciones en la zona del diente afectado (bucal, oclusal o lingual). Las letras o signos explicativos deben ir en el cuadro correspondiente a cada diente.</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -552,13 +573,6 @@ $lingualRows = [
 
                             <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
                             <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                            @for($gy = 60; $gy <= 150; $gy += 10)
-                                <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
-                            @endfor
-
-                            <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#059669">Cuadrante 4 (Inf. Der.)</text>
-                            <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#0891b2">Cuadrante 3 (Inf. Izq.)</text>
-
                             @foreach($permanentLower as $i => $tooth)
                                 @php
                                     $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
@@ -568,15 +582,12 @@ $lingualRows = [
                                     $toExtract = $measurements[$tooth]['to_extract'] ?? false;
                                     $hasAbscess = $measurements[$tooth]['abscess'] ?? false;
                                     $hasFistula = $measurements[$tooth]['fistula'] ?? false;
-                                    $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                                    $rootCanal = $measurements[$tooth]['root_canal_status'] ?? null;
                                 @endphp
                                 <g class="tooth-g" wire:key="tooth-{{ $tooth }}" @click="sel = '{{ $tooth }}'">
                                     <rect class="select-ring" x="{{ $x - 3 }}" y="{{ $y - 3 }}" width="36" height="101" rx="6" fill="none" stroke="#3b82f6" stroke-width="1.5" :opacity="sel === '{{ $tooth }}' ? 1 : 0"/>
-                                    <image href="{{ $toothImgV($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;"/>
-
-                                    @if($impPath)
-                                        <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
-                                    @endif
+                                    @php $imgSrc = $impType == 3 ? $implantImg($tooth, $impType, 'vestibular') : $toothImgV($tooth); @endphp
+                                    <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;"/>
 
                                     @if($isAbsent)
                                          <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -585,6 +596,15 @@ $lingualRows = [
                                     @if($toExtract)
                                          <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
                                          <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    @endif
+
+                                    @if($rootCanal === 'por_realizar')
+                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    @elseif($rootCanal === 'realizado')
+                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                    @elseif($rootCanal === 'en_proceso')
+                                        <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 - 3 }}" y2="{{ $y + $h - 2 }}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                                        <line x1="{{ $x + $w/2 + 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
                                     @endif
 
                                     @if($hasAbscess)
@@ -599,13 +619,13 @@ $lingualRows = [
                                     <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
                                 </g>
                             @endforeach
+                            @for($gy = 60; $gy <= 150; $gy += 10)
+                                <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                            @endfor
                             <path d="{{ $svgPaths['mg_lower_v'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                             <path d="{{ $svgPaths['ps_lower_v'] }}" stroke="#3b82f6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                         </svg>
                     </div>
-
-                    {{-- SVG ARCADA INFERIOR LINGUAL --}}
-                    <h3 class="text-md font-semibold text-gray-800 dark:text-gray-200 mb-2 mt-6">Arcada Inferior - Vista Lingual</h3>
 
                     <div x-data="{ sel: null }" class="overflow-x-auto pb-2">
                         <svg viewBox="0 0 650 200" class="block mx-auto" xmlns="http://www.w3.org/2000/svg" style="width: 85%;">
@@ -620,13 +640,6 @@ $lingualRows = [
 
                             <rect x="0" y="0" width="650" height="200" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
                             <line x1="333" y1="55" x2="333" y2="185" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>
-                            @for($gy = 60; $gy <= 150; $gy += 10)
-                                <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
-                            @endfor
-
-                            <text x="184" y="55" text-anchor="middle" class="quadrant-label" fill="#059669">Cuadrante 4 (Inf. Der.)</text>
-                            <text x="482" y="55" text-anchor="middle" class="quadrant-label" fill="#0891b2">Cuadrante 3 (Inf. Izq.)</text>
-
                             @foreach($permanentLower as $i => $tooth)
                                 @php
                                     $x = $i < 8 ? (43 + $i * 36) : (341 + ($i - 8) * 36);
@@ -636,15 +649,12 @@ $lingualRows = [
                                     $toExtract = $measurements[$tooth]['to_extract'] ?? false;
                                     $hasAbscess = $measurements[$tooth]['abscess'] ?? false;
                                     $hasFistula = $measurements[$tooth]['fistula'] ?? false;
-                                    $impPath = $impType ? $implantImg($tooth, $impType) : null;
+                                    $rootCanal = $measurements[$tooth]['root_canal_status'] ?? null;
                                 @endphp
                                 <g class="tooth-g" wire:key="tooth-{{ $tooth }}" @click="sel = '{{ $tooth }}'">
                                     <rect class="select-ring" x="{{ $x - 3 }}" y="{{ $y - 3 }}" width="36" height="101" rx="6" fill="none" stroke="#3b82f6" stroke-width="1.5" :opacity="sel === '{{ $tooth }}' ? 1 : 0"/>
-                                    <image href="{{ $toothImgL($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
-
-                                    @if($impPath)
-                                        <image href="{{ $impPath }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
-                                    @endif
+                                    @php $imgSrc = $impType == 3 ? $implantImg($tooth, $impType, 'palatino') : $toothImgL($tooth); @endphp
+                                    <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
 
                                     @if($isAbsent)
                                          <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -653,6 +663,15 @@ $lingualRows = [
                                     @if($toExtract)
                                          <line x1="{{ $x + 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + $w - 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
                                          <line x1="{{ $x + $w - 4 }}" y1="{{ $y + 4 }}" x2="{{ $x + 4 }}" y2="{{ $y + $h - 4 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    @endif
+
+                                    @if($rootCanal === 'por_realizar')
+                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                                    @elseif($rootCanal === 'realizado')
+                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                    @elseif($rootCanal === 'en_proceso')
+                                        <line x1="{{ $x + $w/2 - 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 - 3 }}" y2="{{ $y + $h - 2 }}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+                                        <line x1="{{ $x + $w/2 + 3 }}" y1="{{ $y + $h/2 }}" x2="{{ $x + $w/2 + 3 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
                                     @endif
 
                                     @if($hasAbscess)
@@ -667,6 +686,9 @@ $lingualRows = [
                                     <text x="{{ $x + $w/2 }}" y="{{ $y + $h + 18 }}" text-anchor="middle" font-size="9" fill="#64748b">{{ $tooth }}</text>
                                 </g>
                             @endforeach
+                            @for($gy = 60; $gy <= 150; $gy += 10)
+                                <line x1="35" y1="{{ $gy }}" x2="615" y2="{{ $gy }}" stroke="#94a3b8" stroke-width="0.5"/>
+                            @endfor
                             <path d="{{ $svgPaths['mg_lower_l'] }}" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                             <path d="{{ $svgPaths['ps_lower_l'] }}" stroke="#3b82f6" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
                         </svg>
@@ -725,6 +747,67 @@ $lingualRows = [
                     </button>
                 </div>
             </form>
+
+            {{-- Modal Indicaciones --}}
+            @if($selectedTooth)
+            <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+                <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" wire:click="$set('selectedTooth', null)"></div>
+                <div class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full">
+                    <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Indicaciones - Diente {{ $selectedTooth }}</h3>
+                        <button type="button" wire:click="$set('selectedTooth', null)" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <div>
+                            <h4 class="font-medium text-sm text-gray-700 dark:text-gray-300 mb-2">Exudado</h4>
+                            <div class="flex flex-wrap gap-4">
+                                <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
+                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.indications_s">
+                                    S (Seroso)
+                                </label>
+                                <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
+                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.indications_h">
+                                    H (Hemorrágico)
+                                </label>
+                                <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
+                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.indications_p">
+                                    P (Purulento)
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-sm text-gray-700 dark:text-gray-300 mb-2">Hallazgos</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
+                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.abrasion">
+                                    AB (Abrasión)
+                                </label>
+                                <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
+                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.erosion">
+                                    ER (Erosión)
+                                </label>
+                                <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
+                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.attrition">
+                                    AT (Atrición)
+                                </label>
+                                <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
+                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.food_impaction">
+                                    Empaq (Empaquetamiento)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end p-4 border-t border-gray-200 dark:border-gray-700">
+                        <button type="button" wire:click="$set('selectedTooth', null)" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md transition-colors cursor-pointer">
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+            @endif
+
         </div>
     </div>
 </div>
@@ -815,10 +898,17 @@ $lingualRows = [
 .dark .perio-table th:first-child, .dark .perio-table td:first-child {
     background-color: #374151;
 }
+.dark .perio-table td {
+    background-color: #1f2937;
+}
 .dark .perio-table input[type="number"],
 .dark .perio-table input[type="text"],
 .dark .perio-table select,
 .dark .perio-table .triple-input input {
+    color: white;
+}
+.dark .perio-table select option {
+    background-color: #374151;
     color: white;
 }
 .dark .perio-table th {

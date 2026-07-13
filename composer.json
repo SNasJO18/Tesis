@@ -24,6 +24,7 @@
         "spatie/laravel-permission": "^6.16"
     },
     "require-dev": {
+        "barryvdh/laravel-debugbar": "*",
         "fakerphp/faker": "^1.23",
         "laravel-lang/lang": "^15.19",
         "laravel/pail": "^1.2.2",
