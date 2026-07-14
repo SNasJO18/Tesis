@@ -18,7 +18,6 @@ class Update extends Component
     public $periodontogram;
     public $pd_history;
     public $patient_dni;
-    public $classification_seibert;
     public $biotype_gingival;
     public $observations;
 
@@ -63,7 +62,6 @@ class Update extends Component
                     }
                 },
             ],
-            'classification_seibert' => 'nullable|in:Clase I,Clase II,Clase III',
             'biotype_gingival' => 'nullable|in:Delgado,Medio,Grueso',
             'observations' => 'nullable|string',
             'teacher_user_name' => $this->teacherValidationRule(),
@@ -84,11 +82,10 @@ class Update extends Component
         $this->students = User::role('estudiante')->get(['id', 'dni', 'name', 'last_name']);
         $this->teachers = User::role('profesor')->get(['id', 'name', 'last_name']);
 
-        $this->periodontogram = Periodontogram::with('measurements')->findOrFail($periodontogram_id);
+        $this->periodontogram = Periodontogram::with(['measurements', 'patient', 'student', 'teacher'])->findOrFail($periodontogram_id);
 
         $this->pd_history = $this->periodontogram->pd_history;
-        $this->patient_dni = $this->periodontogram->patient->dni;
-        $this->classification_seibert = $this->periodontogram->classification_seibert;
+        $this->patient_dni = $this->periodontogram->patient?->dni ?? '';
         $this->biotype_gingival = $this->periodontogram->biotype_gingival;
         $this->observations = $this->periodontogram->observations;
 
@@ -99,13 +96,13 @@ class Update extends Component
         if ($this->isStudent) {
             $this->student_user_dni = $user->dni;
         } else {
-            $this->student_user_dni = $this->periodontogram->student->dni;
+            $this->student_user_dni = $this->periodontogram->student?->dni ?? '';
         }
 
         if ($this->isTeacher) {
             $this->teacher_user_name = $user->name . ' ' . $user->last_name;
         } else {
-            $this->teacher_user_name = $this->periodontogram->teacher->name . ' ' . $this->periodontogram->teacher->last_name;
+            $this->teacher_user_name = trim(($this->periodontogram->teacher?->name ?? '') . ' ' . ($this->periodontogram->teacher?->last_name ?? ''));
         }
 
         $this->initializeMeasurements();
@@ -148,7 +145,6 @@ class Update extends Component
                 'to_extract' => $sd['to_extract'] ?? false,
                 'implant_type' => $existing ? $existing->implant_type : null,
                 'root_canal_status' => $sd['root_canal_status'] ?? null,
-                'intraradicular_post' => $sd['intraradicular_post'] ?? false,
                 'indications' => $sd['indications'] ?? null,
                 'indications_s' => $sd['indications'] !== null && in_array('s', explode(',', $sd['indications'])),
                 'indications_h' => $sd['indications'] !== null && in_array('h', explode(',', $sd['indications'])),
@@ -161,7 +157,6 @@ class Update extends Component
                 'attrition' => $sd['attrition'] ?? false,
                 'fracture' => $sd['fracture'] ?? false,
                 'food_impaction' => $sd['food_impaction'] ?? false,
-                'malposition' => $sd['malposition'] ?? null,
                 'furca' => $sd['furca'] ?? null,
                 'seibert_class' => $sd['seibert_class'] ?? null,
                 'vestibular' => [
@@ -300,7 +295,6 @@ class Update extends Component
         $this->periodontogram->update([
             'pd_history' => $this->pd_history,
             'patient_id' => $patient->id,
-            'classification_seibert' => $this->classification_seibert,
             'biotype_gingival' => $this->biotype_gingival,
             'observations' => $this->observations,
             'student_user_id' => $student->id,
@@ -335,7 +329,6 @@ class Update extends Component
                     'absent' => $data['absent'] ?? false,
                     'to_extract' => $data['to_extract'] ?? false,
                     'root_canal_status' => $data['root_canal_status'] ?? null,
-                    'intraradicular_post' => $data['intraradicular_post'] ?? false,
                     'indications' => implode(',', array_filter([
                         $data['indications_s'] ?? false ? 's' : null,
                         $data['indications_h'] ?? false ? 'h' : null,
@@ -347,7 +340,6 @@ class Update extends Component
                     'attrition' => $data['attrition'] ?? false,
                     'fracture' => $data['fracture'] ?? false,
                     'food_impaction' => $data['food_impaction'] ?? false,
-                    'malposition' => $data['malposition'] ?? null,
                     'furca' => $data['furca'] ?? null,
                     'seibert_class' => $data['seibert_class'] ?? null,
                     'vestibular' => $data['vestibular'],

@@ -4,7 +4,8 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "serve": "concurrently -n php,vite -c blue,green \"php artisan serve --port=8080\" \"vite\""
+        "serve": "concurrently -n php,vite -c blue,green \"php artisan serve --port=8080\" \"vite\"",
+        "reset": "php artisan migrate:fresh --seed && npm run serve"
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.0.7",

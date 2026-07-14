@@ -19,7 +19,7 @@ class Show extends Component
         /** @var \App\Models\User $user */
         $user = Auth::user();
         
-        $this->isAdmin = $user && $user->hasRole('admin');
+        $this->isAdmin = $user && $user->hasRole('super-admin');
         $this->isTeacher = $user && $user->hasRole('profesor');
 
         if (is_numeric($evaluation)) {
@@ -45,7 +45,7 @@ class Show extends Component
         $user = Auth::user();
         
         // Verificar si el usuario es admin o el profesor asignado
-        if (!$user->hasRole('admin') && $user->id != $this->dentalSurgery->teacher->id) {
+        if (!$user->hasRole('super-admin') && $user->id != $this->dentalSurgery->teacher->id) {
             session()->flash('error', 'No tienes permisos para realizar esta acción.');
             return;
         }
@@ -67,7 +67,7 @@ class Show extends Component
         $user = Auth::user();
         
         // Verificar permisos
-        if (!$user->hasRole('admin')) {
+        if (!$user->hasRole('super-admin')) {
             session()->flash('error', 'No tienes permisos para realizar esta acción.');
             return;
         }

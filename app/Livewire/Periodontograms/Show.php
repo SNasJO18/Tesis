@@ -14,6 +14,10 @@ class Show extends Component
     public $svgPaths = [];
     #[Locked]
     public $teethMeta = [];
+    #[Locked]
+    public $enrichedMeasurements = [];
+    #[Locked]
+    public $averages = ['avg_ps' => 0, 'avg_nic' => 0];
 
     private const TEETH_UPPER = ['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'];
     private const TEETH_LOWER = ['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'];
@@ -26,6 +30,9 @@ class Show extends Component
         ])->findOrFail($periodontogram_id);
 
         $this->buildTeethMeta();
+        $this->buildEnrichedMeasurements();
+        $this->computeSvgPaths($this->enrichedMeasurements);
+        $this->averages = $this->calculateAverages($this->enrichedMeasurements);
     }
 
     protected function buildTeethMeta(): void
@@ -50,12 +57,11 @@ class Show extends Component
         }
     }
 
-    public function render()
+    protected function buildEnrichedMeasurements(): void
     {
         $measurementsByTooth = $this->periodontogram->measurements->keyBy('tooth_number');
         $allTeeth = array_merge(self::TEETH_UPPER, self::TEETH_LOWER);
 
-        $enrichedMeasurements = [];
         foreach ($allTeeth as $tooth) {
             $m = $measurementsByTooth->get($tooth);
             $sd = $m ? ($m->sites_data ?? []) : [];
@@ -63,18 +69,17 @@ class Show extends Component
             $impType = $m ? $m->implant_type : null;
             $implantPaths = $this->getImplantPaths($tooth, $impType);
 
-            $enrichedMeasurements[$tooth] = [
+            $this->enrichedMeasurements[$tooth] = [
                 'absent' => $sd['absent'] ?? false,
                 'to_extract' => $sd['to_extract'] ?? false,
                 'implant_type' => $impType,
                 'implant_path_v' => $implantPaths['v'],
                 'implant_path_l' => $implantPaths['l'],
                 'root_canal_status' => $sd['root_canal_status'] ?? null,
-                'intraradicular_post' => $sd['intraradicular_post'] ?? false,
                 'indications' => $sd['indications'] ?? null,
-                'indications_s' => $sd['indications'] !== null && in_array('s', explode(',', $sd['indications'])),
-                'indications_h' => $sd['indications'] !== null && in_array('h', explode(',', $sd['indications'])),
-                'indications_p' => $sd['indications'] !== null && in_array('p', explode(',', $sd['indications'])),
+                'indications_s' => ($sd['indications'] ?? null) !== null && in_array('s', explode(',', $sd['indications'])),
+                'indications_h' => ($sd['indications'] ?? null) !== null && in_array('h', explode(',', $sd['indications'])),
+                'indications_p' => ($sd['indications'] ?? null) !== null && in_array('p', explode(',', $sd['indications'])),
                 'mobility' => $sd['mobility'] ?? null,
                 'abscess' => $m ? $m->abscess : false,
                 'fistula' => $m ? $m->fistula : false,
@@ -83,7 +88,6 @@ class Show extends Component
                 'attrition' => $sd['attrition'] ?? false,
                 'fracture' => $sd['fracture'] ?? false,
                 'food_impaction' => $sd['food_impaction'] ?? false,
-                'malposition' => $sd['malposition'] ?? null,
                 'furca' => $sd['furca'] ?? null,
                 'seibert_class' => $sd['seibert_class'] ?? null,
                 'vestibular' => [
@@ -102,19 +106,18 @@ class Show extends Component
                 'ea' => $m ? $m->ea : null,
             ];
         }
+    }
 
-        $this->computeSvgPaths($enrichedMeasurements);
-
-        $averages = $this->calculateAverages($enrichedMeasurements);
-
+    public function render()
+    {
         $upperQ1 = array_slice(self::TEETH_UPPER, 0, 8);
         $upperQ2 = array_slice(self::TEETH_UPPER, 8, 8);
         $lowerQ4 = array_slice(self::TEETH_LOWER, 0, 8);
         $lowerQ3 = array_slice(self::TEETH_LOWER, 8, 8);
 
         return view('livewire.periodontograms.show', [
-            'enrichedMeasurements' => $enrichedMeasurements,
-            'averages' => $averages,
+            'enrichedMeasurements' => $this->enrichedMeasurements,
+            'averages' => $this->averages,
             'permanentUpper' => self::TEETH_UPPER,
             'permanentLower' => self::TEETH_LOWER,
             'upperQ1' => $upperQ1,

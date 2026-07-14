@@ -105,15 +105,15 @@
         <!-- Row 2: Charts -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
             <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
-                <h3 class="text-xs font-semibold text-gray-900 dark:text-white mb-2">Operatorias por Mes</h3>
+                <h3 class="text-xs font-semibold text-gray-900 dark:text-white mb-2">Pacientes por Mes</h3>
                 <div style="height: 140px;">
-                    <canvas id="surgeriesChart"></canvas>
+                    <canvas id="patientsMonthChart"></canvas>
                 </div>
             </div>
             <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
-                <h3 class="text-xs font-semibold text-gray-900 dark:text-white mb-2">Pacientes por Género</h3>
+                <h3 class="text-xs font-semibold text-gray-900 dark:text-white mb-2">Usuarios por Rol</h3>
                 <div style="height: 140px;">
-                    <canvas id="genderChart"></canvas>
+                    <canvas id="usersRoleChart"></canvas>
                 </div>
             </div>
             <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
@@ -238,10 +238,10 @@
         Chart.defaults.color = textColor;
         Chart.defaults.borderColor = gridColor;
 
-        const surgeriesCtx = document.getElementById('surgeriesChart');
-        if (surgeriesCtx) {
-            const data = @json($surgeriesByMonth);
-            new Chart(surgeriesCtx, {
+        const patientsMonthCtx = document.getElementById('patientsMonthChart');
+        if (patientsMonthCtx) {
+            const data = @json($patientsByMonth);
+            new Chart(patientsMonthCtx, {
                 type: 'bar',
                 data: {
                     labels: data.map(d => {
@@ -250,7 +250,7 @@
                     }),
                     datasets: [{
                         data: data.map(d => d.total),
-                        backgroundColor: isDark ? 'rgba(34,197,94,0.6)' : 'rgba(34,197,94,0.8)',
+                        backgroundColor: isDark ? 'rgba(59,130,246,0.6)' : 'rgba(59,130,246,0.8)',
                         borderRadius: 3
                     }]
                 },
@@ -263,14 +263,14 @@
             });
         }
 
-        const genderCtx = document.getElementById('genderChart');
-        if (genderCtx) {
-            const data = @json($patientsByGender);
-            new Chart(genderCtx, {
+        const usersRoleCtx = document.getElementById('usersRoleChart');
+        if (usersRoleCtx) {
+            const data = @json($usersByRole);
+            new Chart(usersRoleCtx, {
                 type: 'doughnut',
                 data: {
-                    labels: data.map(d => d.gender_label),
-                    datasets: [{ data: data.map(d => d.total), backgroundColor: ['#3b82f6','#ec4899','#a855f7'], borderWidth: 0 }]
+                    labels: data.map(d => d.role_label),
+                    datasets: [{ data: data.map(d => d.total), backgroundColor: ['#3b82f6','#f97316','#a855f7'], borderWidth: 0 }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { padding: 8, font: { size: 10 } } } } }
             });

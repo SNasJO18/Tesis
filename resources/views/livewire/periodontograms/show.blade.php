@@ -12,49 +12,45 @@ $toothImgL = function($tooth) {
 
 $upperVestibularRows = [
     ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
+    ['type'=>'select-seibert','label'=>'Seibert','field'=>'seibert_class','options'=>[''=>'','SI'=>'SI','SII'=>'SII','SIII'=>'SIII']],
     ['type'=>'checkbox','label'=>'F','field'=>'fracture'],
-    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
-    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'--','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
+    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
     ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'--','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
     ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[3=>'Gris',4=>'Azul']],
     ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'--','por_realizar'=>'P','realizado'=>'R','en_proceso'=>'E']],
-    ['type'=>'checkbox','label'=>'Pernos','field'=>'intraradicular_post'],
     ['type'=>'triple-number','label'=>'EA','field'=>'ea','readonly'=>false],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
-    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'MG','field'=>'mg','readonly'=>false],
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
-    ['type'=>'select-seibert','label'=>'Seibert','field'=>'seibert_class','options'=>[''=>'','SI'=>'SI','SII'=>'SII','SIII'=>'SIII']],
     ['type'=>'checkboxes-excluyentes','label'=>'','fields'=>['absent'=>'Ausente','to_extract'=>'Extraer']],
 ];
 
 $palatinoRows = [
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
-    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'MG','field'=>'mg','readonly'=>false],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
     ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
 ];
 
 $lowerVestibularRows = [
     ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
+    ['type'=>'select-seibert','label'=>'Seibert','field'=>'seibert_class','options'=>[''=>'','SI'=>'SI','SII'=>'SII','SIII'=>'SIII']],
     ['type'=>'checkbox','label'=>'F','field'=>'fracture'],
-    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
-    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'--','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
+    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
     ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'--','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
     ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[3=>'Gris',4=>'Azul']],
     ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'--','por_realizar'=>'P','realizado'=>'R','en_proceso'=>'E']],
-    ['type'=>'checkbox','label'=>'Pernos','field'=>'intraradicular_post'],
     ['type'=>'triple-number','label'=>'EA','field'=>'ea','readonly'=>false],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
-    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'MG','field'=>'mg','readonly'=>false],
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
-    ['type'=>'select-seibert','label'=>'Seibert','field'=>'seibert_class','options'=>[''=>'','SI'=>'SI','SII'=>'SII','SIII'=>'SIII']],
     ['type'=>'checkboxes-excluyentes','label'=>'','fields'=>['absent'=>'Ausente','to_extract'=>'Extraer']],
 ];
 
 $lingualRows = [
     ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
-    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'MG','field'=>'mg','readonly'=>false],
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
 ];
 
@@ -64,6 +60,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
     's' => $m['indications_s'] ?? false,
     'h' => $m['indications_h'] ?? false,
     'p' => $m['indications_p'] ?? false,
+    'f' => $m['fracture'] ?? false,
     'ab' => $m['abrasion'] ?? false,
     'er' => $m['erosion'] ?? false,
     'at' => $m['attrition'] ?? false,
@@ -71,7 +68,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
 ])->toArray();
 @endphp
 
-<div>
+<div x-data="{ showIndic: false, selectedToothShow: null, indicData: {{ \Illuminate\Support\Js::from($indicDisplayData) }} }">
     <div class="py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center mb-6">
@@ -87,7 +84,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
                     </div>
                     <div>
                         <span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Cédula del Paciente</span>
-                        <span class="block px-4 py-2 text-gray-900 dark:text-white">{{ $periodontogram->patient->dni ?? '-' }} - {{ $periodontogram->patient->first_name ?? '' }} {{ $periodontogram->patient->last_name ?? '' }}</span>
+                        <span class="block px-4 py-2 text-gray-900 dark:text-white">{{ $periodontogram->patient?->dni ?? '-' }} - {{ $periodontogram->patient?->first_name ?? '' }} {{ $periodontogram->patient?->last_name ?? '' }}</span>
                     </div>
                 </div>
 
@@ -179,6 +176,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
                                                     if ($ctx['indications_p'] ?? false) $p[] = 'p';
                                                     $is = $p ? implode(',', $p) : '';
                                                     $ex = [];
+                                                    if ($ctx['fracture'] ?? false) $ex[] = 'F';
                                                     if ($ctx['abrasion'] ?? false) $ex[] = 'AB';
                                                     if ($ctx['erosion'] ?? false) $ex[] = 'ER';
                                                     if ($ctx['attrition'] ?? false) $ex[] = 'AT';
@@ -189,7 +187,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
                                                         class="text-xs bg-blue-100 dark:bg-blue-900 px-1.5 py-0.5 rounded">
                                                     {{ $s ?: '...' }}
                                                 </button>
-                                            @elseif(in_array($rowType, ['select-movility','select-malpos','select-furca','select-seibert']))
+                                            @elseif(in_array($rowType, ['select-movility','select-furca','select-seibert']))
                                                 <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
                                             @elseif($rowType === 'triple-number')
                                                 <div class="triple-input-ro">
@@ -234,7 +232,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
                             @endphp
                             <g class="tooth-g">
                                 @php $imgSrc = $impPathV ?: $toothImgV($tooth); @endphp
-                                <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
+                                <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" loading="lazy"/>
 
                                 @if($isAbsent)
                                     <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -305,7 +303,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
                             @endphp
                             <g class="tooth-g">
                                 @php $imgSrc = $impPathL ?: $toothImgL($tooth); @endphp
-                                <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
+                                <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" loading="lazy"/>
 
                                 @if($isAbsent)
                                     <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -463,6 +461,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
                                                     if ($ctx['indications_p'] ?? false) $p[] = 'p';
                                                     $is = $p ? implode(',', $p) : '';
                                                     $ex = [];
+                                                    if ($ctx['fracture'] ?? false) $ex[] = 'F';
                                                     if ($ctx['abrasion'] ?? false) $ex[] = 'AB';
                                                     if ($ctx['erosion'] ?? false) $ex[] = 'ER';
                                                     if ($ctx['attrition'] ?? false) $ex[] = 'AT';
@@ -473,7 +472,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
                                                         class="text-xs bg-blue-100 dark:bg-blue-900 px-1.5 py-0.5 rounded">
                                                     {{ $s ?: '...' }}
                                                 </button>
-                                            @elseif(in_array($rowType, ['select-movility','select-malpos','select-furca','select-seibert']))
+                                            @elseif(in_array($rowType, ['select-movility','select-furca','select-seibert']))
                                                 <span>{{ ($ctx[$row['field']] ?? null) ?: '-' }}</span>
                                             @elseif($rowType === 'triple-number')
                                                 <div class="triple-input-ro">
@@ -518,7 +517,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
                             @endphp
                             <g class="tooth-g">
                                 @php $imgSrc = $impPathV ?: $toothImgV($tooth); @endphp
-                                <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet"/>
+                                <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" loading="lazy"/>
 
                                 @if($isAbsent)
                                     <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -698,7 +697,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
 
             {{-- INDIC MODAL --}}
             <div x-cloak x-show="showIndic" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-                 @click.self="showIndic = false" x-effect="console.log('showIndic changed:', showIndic)">
+                 @click.self="showIndic = false">
                 <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-md">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-lg font-semibold">
@@ -715,7 +714,8 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
                                 <span class="text-sm">P: <strong x-text="indicData[selectedToothShow].p ? 'Sí' : '-'"></strong></span>
                             </div>
                             <p class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Hallazgos</p>
-                            <div class="flex gap-4">
+                            <div class="flex flex-wrap gap-4">
+                                <span class="text-sm">F: <strong x-text="indicData[selectedToothShow].f ? 'Sí' : '-'"></strong></span>
                                 <span class="text-sm">AB: <strong x-text="indicData[selectedToothShow].ab ? 'Sí' : '-'"></strong></span>
                                 <span class="text-sm">ER: <strong x-text="indicData[selectedToothShow].er ? 'Sí' : '-'"></strong></span>
                                 <span class="text-sm">AT: <strong x-text="indicData[selectedToothShow].at ? 'Sí' : '-'"></strong></span>
@@ -748,10 +748,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
                 </a>
             </div>
         </div>
-    </div>
-</div>
-
-<style>
+    <style>
 .perio-table {
     table-layout: fixed;
     width: 100%;
@@ -821,3 +818,5 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
     color: white;
 }
 </style>
+    </div>
+</div>

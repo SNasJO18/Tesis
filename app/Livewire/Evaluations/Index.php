@@ -25,7 +25,7 @@ class Index extends Component
         
         $this->isStudent = $user && $user->hasRole('estudiante');
         $this->isTeacher = $user && $user->hasRole('profesor');
-        $this->isAdmin = $user && $user->hasRole('admin');
+        $this->isAdmin = $user && $user->hasRole('super-admin');
     }
 
     public function render()

@@ -5,6 +5,7 @@
     </div>
 @elseif($row['type'] === 'select-implant')
     <select wire:model="measurements.{{ $tooth }}.{{ $row['field'] }}"
+            @change="toothData['{{ $tooth }}'] = $event.target.value"
             class="dark:bg-gray-800 dark:text-white dark:border-gray-600">
         <option value="">--</option>
         <option value="3">Gris</option>
@@ -29,17 +30,18 @@
         if ($m['indications_p'] ?? false) $parts[] = 'p';
         $indicStr = $parts ? implode(',', $parts) : '';
         $extra = [];
+        if ($m['fracture'] ?? false) $extra[] = 'F';
         if ($m['abrasion'] ?? false) $extra[] = 'AB';
         if ($m['erosion'] ?? false) $extra[] = 'ER';
         if ($m['attrition'] ?? false) $extra[] = 'AT';
         if ($m['food_impaction'] ?? false) $extra[] = 'E';
         $summary = trim("$indicStr " . implode(' ', $extra));
     @endphp
-    <button type="button" wire:click="$set('selectedTooth', '{{ $tooth }}')"
+    <button type="button" @click="openIndic('{{ $tooth }}')"
             class="text-xs bg-blue-100 hover:bg-blue-200 dark:bg-blue-900 dark:hover:bg-blue-800 px-1.5 py-0.5 rounded">
         {{ $summary ?: '...' }}
     </button>
-@elseif(in_array($row['type'], ['select-movility','select-malpos','select-furca','select-seibert']))
+@elseif(in_array($row['type'], ['select-movility','select-furca','select-seibert']))
     @php
         $isFurcaDisabled = $row['type'] === 'select-furca' && !($teethMeta[$tooth]['multiradicular'] ?? false);
         $isSeibertDisabled = $row['type'] === 'select-seibert' && !($measurements[$tooth]['absent'] ?? false);

@@ -17,56 +17,89 @@ $implantImg = function($tooth, $implantType, $view = 'vestibular') {
     return "/implantes/gris/i{$tooth}" . ($usaB ? 'b' : '') . ".png";
 };
 
+$upperTeethData = collect($permanentUpper)->mapWithKeys(fn($t) => [$t => ($measurements[$t]['implant_type'] ?? null)])->toArray();
+$lowerTeethData = collect($permanentLower)->mapWithKeys(fn($t) => [$t => ($measurements[$t]['implant_type'] ?? null)])->toArray();
+
 $upperVestibularRows = [
     ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
+    ['type'=>'select-seibert','label'=>'Seibert','field'=>'seibert_class','options'=>[''=>'','SI'=>'SI','SII'=>'SII','SIII'=>'SIII']],
     ['type'=>'checkbox','label'=>'F','field'=>'fracture'],
-    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
-    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'--','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
+    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
     ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'--','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
     ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[3=>'Gris',4=>'Azul']],
     ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'--','por_realizar'=>'P','realizado'=>'R','en_proceso'=>'E']],
-    ['type'=>'checkbox','label'=>'Pernos','field'=>'intraradicular_post'],
     ['type'=>'triple-number','label'=>'EA','field'=>'ea','readonly'=>false],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
-    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'MG','field'=>'mg','readonly'=>false],
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
-    ['type'=>'select-seibert','label'=>'Seibert','field'=>'seibert_class','options'=>[''=>'','SI'=>'SI','SII'=>'SII','SIII'=>'SIII']],
     ['type'=>'checkboxes-excluyentes','label'=>'','fields'=>['absent'=>'Ausente','to_extract'=>'Extraer']],
 ];
 
 $palatinoRows = [
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
-    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'MG','field'=>'mg','readonly'=>false],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
     ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
 ];
 
 $lowerVestibularRows = [
     ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
+    ['type'=>'select-seibert','label'=>'Seibert','field'=>'seibert_class','options'=>[''=>'','SI'=>'SI','SII'=>'SII','SIII'=>'SIII']],
     ['type'=>'checkbox','label'=>'F','field'=>'fracture'],
-    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','0'=>'0','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
-    ['type'=>'select-malpos','label'=>'Malpos','field'=>'malposition','options'=>[''=>'--','infraoclusion'=>'Inf','extrusion'=>'Ext','inclination'=>'Inc','rotation'=>'Rot']],
+    ['type'=>'select-movility','label'=>'Mov','field'=>'mobility','options'=>[''=>'--','I'=>'I','II'=>'II','III'=>'III','IV'=>'IV']],
     ['type'=>'select-furca','label'=>'Furca','field'=>'furca','options'=>[''=>'--','F1'=>'F1','F2'=>'F2','F3'=>'F3']],
     ['type'=>'select-implant','label'=>'Implante','field'=>'implant_type','options'=>[3=>'Gris',4=>'Azul']],
     ['type'=>'select-conducto','label'=>'Conducto','field'=>'root_canal_status','options'=>[''=>'--','por_realizar'=>'P','realizado'=>'R','en_proceso'=>'E']],
-    ['type'=>'checkbox','label'=>'Pernos','field'=>'intraradicular_post'],
     ['type'=>'triple-number','label'=>'EA','field'=>'ea','readonly'=>false],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
-    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'MG','field'=>'mg','readonly'=>false],
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
-    ['type'=>'select-seibert','label'=>'Seibert','field'=>'seibert_class','options'=>[''=>'','SI'=>'SI','SII'=>'SII','SIII'=>'SIII']],
     ['type'=>'checkboxes-excluyentes','label'=>'','fields'=>['absent'=>'Ausente','to_extract'=>'Extraer']],
 ];
 
 $lingualRows = [
     ['type'=>'btn-indic-modal','label'=>'Indic','field'=>'indications'],
     ['type'=>'triple-number','label'=>'NIC','field'=>'nic','readonly'=>true],
-    ['type'=>'triple-number','label'=>'MG (+/−)','field'=>'mg','readonly'=>false,'title'=>'(+) Recesión | (−) Agrandamiento'],
+    ['type'=>'triple-number','label'=>'MG','field'=>'mg','readonly'=>false],
     ['type'=>'triple-number','label'=>'PS','field'=>'ps','readonly'=>false],
 ];
 
+$indicData = collect($measurements)->map(fn($m) => [
+    's' => $m['indications_s'] ?? false,
+    'h' => $m['indications_h'] ?? false,
+    'p' => $m['indications_p'] ?? false,
+    'f' => $m['fracture'] ?? false,
+    'ab' => $m['abrasion'] ?? false,
+    'er' => $m['erosion'] ?? false,
+    'at' => $m['attrition'] ?? false,
+    'em' => $m['food_impaction'] ?? false,
+])->toArray();
 @endphp
-<div>
+<div x-data="{
+    indicOpen: false,
+    indicTooth: null,
+    indicData: {{ Js::from($indicData) }},
+    openIndic(tooth) {
+        this.indicTooth = tooth;
+        this.indicOpen = true;
+    },
+    closeIndic() {
+        if (this.indicTooth && this.indicData[this.indicTooth]) {
+            let d = this.indicData[this.indicTooth];
+            let t = this.indicTooth;
+            $wire.set('measurements.' + t + '.indications_s', d.s);
+            $wire.set('measurements.' + t + '.indications_h', d.h);
+            $wire.set('measurements.' + t + '.indications_p', d.p);
+            $wire.set('measurements.' + t + '.fracture', d.f);
+            $wire.set('measurements.' + t + '.abrasion', d.ab);
+            $wire.set('measurements.' + t + '.erosion', d.er);
+            $wire.set('measurements.' + t + '.attrition', d.at);
+            $wire.set('measurements.' + t + '.food_impaction', d.em);
+        }
+        this.indicOpen = false;
+        this.indicTooth = null;
+    }
+}">
     <div class="py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center mb-6">
@@ -137,16 +170,6 @@ $lingualRows = [
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
                         <div>
-                            <label for="classification_seibert" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Clasificación Seibert</label>
-                            <select wire:model="classification_seibert" id="classification_seibert"
-                                    class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
-                                <option value="">Seleccionar...</option>
-                                <option value="Clase I">Clase I</option>
-                                <option value="Clase II">Clase II</option>
-                                <option value="Clase III">Clase III</option>
-                            </select>
-                        </div>
-                        <div>
                             <label for="biotype_gingival" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Biotipo Gingival</label>
                             <select wire:model="biotype_gingival" id="biotype_gingival"
                                     class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white">
@@ -162,7 +185,7 @@ $lingualRows = [
                 {{-- ============================================================= --}}
                 {{-- SECTION 1: ARCADA SUPERIOR (ambas caras)                    --}}
                 {{-- ============================================================= --}}
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 mb-6" x-data="{ showLegend: false }">
+                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 mb-6" x-data='{ showLegend: false, toothData: @json($upperTeethData) }'>
                     <div class="flex justify-between items-center mb-4">
                         <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Arcada Superior</h2>
                         <button type="button" @click="showLegend = true" class="inline-flex items-center px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-md transition-colors cursor-pointer">
@@ -308,11 +331,11 @@ $lingualRows = [
                                 @endphp
                                 <g class="tooth-g" wire:key="tooth-{{ $tooth }}" @click="sel = '{{ $tooth }}'">
                                     <rect class="select-ring" x="{{ $x - 3 }}" y="{{ $y - 3 }}" width="36" height="101" rx="6" fill="none" stroke="#3b82f6" stroke-width="1.5" :opacity="sel === '{{ $tooth }}' ? 1 : 0"/>
-                                    @php $imgSrc = $impType == 3 ? $implantImg($tooth, $impType, 'vestibular') : $toothImgV($tooth); @endphp
-                                    <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;"/>
+                                    <image x-show="!(toothData['{{ $tooth }}'] == 3)" href="{{ $toothImgV($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" loading="lazy"/>
+                                    <image x-show="toothData['{{ $tooth }}'] == 3" href="{{ $implantImg($tooth, 3, 'vestibular') }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" loading="lazy"/>
 
                                     @if($isAbsent)
-                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                                        <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
                                     @endif
 
                                     @if($toExtract)
@@ -378,8 +401,8 @@ $lingualRows = [
                                 @endphp
                                 <g class="tooth-g" wire:key="tooth-{{ $tooth }}" @click="sel = '{{ $tooth }}'">
                                     <rect class="select-ring" x="{{ $x - 3 }}" y="{{ $y - 3 }}" width="36" height="101" rx="6" fill="none" stroke="#3b82f6" stroke-width="1.5" :opacity="sel === '{{ $tooth }}' ? 1 : 0"/>
-                                    @php $imgSrc = $impType == 3 ? $implantImg($tooth, $impType, 'palatino') : $toothImgL($tooth); @endphp
-                                    <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
+                                    <image x-show="!(toothData['{{ $tooth }}'] == 3)" href="{{ $toothImgL($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})" loading="lazy"/>
+                                    <image x-show="toothData['{{ $tooth }}'] == 3" href="{{ $implantImg($tooth, 3, 'palatino') }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})" loading="lazy"/>
 
                                     @if($isAbsent)
                                         <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -454,7 +477,7 @@ $lingualRows = [
                 {{-- ============================================================= --}}
                 {{-- SECTION 2: ARCADA INFERIOR (ambas caras)                    --}}
                 {{-- ============================================================= --}}
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 mb-6" x-data="{ showLegend: false }">
+                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 mb-6" x-data='{ showLegend: false, toothData: @json($lowerTeethData) }'>
                     <div class="flex justify-between items-center mb-4">
                         <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Arcada Inferior</h2>
                         <button type="button" @click="showLegend = true" class="inline-flex items-center px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-md transition-colors cursor-pointer">
@@ -600,8 +623,8 @@ $lingualRows = [
                                 @endphp
                                 <g class="tooth-g" wire:key="tooth-{{ $tooth }}" @click="sel = '{{ $tooth }}'">
                                     <rect class="select-ring" x="{{ $x - 3 }}" y="{{ $y - 3 }}" width="36" height="101" rx="6" fill="none" stroke="#3b82f6" stroke-width="1.5" :opacity="sel === '{{ $tooth }}' ? 1 : 0"/>
-                                    @php $imgSrc = $impType == 3 ? $implantImg($tooth, $impType, 'vestibular') : $toothImgV($tooth); @endphp
-                                    <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;"/>
+                                    <image x-show="!(toothData['{{ $tooth }}'] == 3)" href="{{ $toothImgV($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" loading="lazy"/>
+                                    <image x-show="toothData['{{ $tooth }}'] == 3" href="{{ $implantImg($tooth, 3, 'vestibular') }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" loading="lazy"/>
 
                                     @if($isAbsent)
                                         <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -667,8 +690,8 @@ $lingualRows = [
                                 @endphp
                                 <g class="tooth-g" wire:key="tooth-{{ $tooth }}" @click="sel = '{{ $tooth }}'">
                                     <rect class="select-ring" x="{{ $x - 3 }}" y="{{ $y - 3 }}" width="36" height="101" rx="6" fill="none" stroke="#3b82f6" stroke-width="1.5" :opacity="sel === '{{ $tooth }}' ? 1 : 0"/>
-                                    @php $imgSrc = $impType == 3 ? $implantImg($tooth, $impType, 'palatino') : $toothImgL($tooth); @endphp
-                                    <image href="{{ $imgSrc }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})"/>
+                                    <image x-show="!(toothData['{{ $tooth }}'] == 3)" href="{{ $toothImgL($tooth) }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})" loading="lazy"/>
+                                    <image x-show="toothData['{{ $tooth }}'] == 3" href="{{ $implantImg($tooth, 3, 'palatino') }}" x="{{ $x }}" y="{{ $y }}" width="{{ $w }}" height="{{ $h }}" preserveAspectRatio="xMidYMid meet" style="cursor:pointer;" transform="rotate(180, {{ $x + $w/2 }}, {{ $y + $h/2 }})" loading="lazy"/>
 
                                     @if($isAbsent)
                                         <line x1="{{ $x + $w/2 }}" y1="{{ $y + 2 }}" x2="{{ $x + $w/2 }}" y2="{{ $y + $h - 2 }}" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
@@ -763,30 +786,30 @@ $lingualRows = [
             </form>
 
             {{-- Modal Indicaciones --}}
-            @if($selectedTooth)
-            <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-                <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" wire:click="$set('selectedTooth', null)"></div>
+            <div x-show="indicOpen && indicTooth" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4">
+                <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" @click="closeIndic()"></div>
                 <div class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full">
                     <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Indicaciones - Diente {{ $selectedTooth }}</h3>
-                        <button type="button" wire:click="$set('selectedTooth', null)" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Indicaciones - Diente <span x-text="indicTooth"></span></h3>
+                        <button type="button" @click="closeIndic()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                         </button>
                     </div>
+                    <template x-if="indicTooth">
                     <div class="p-4 space-y-4">
                         <div>
                             <h4 class="font-medium text-sm text-gray-700 dark:text-gray-300 mb-2">Exudado</h4>
                             <div class="flex flex-wrap gap-4">
                                 <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
-                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.indications_s">
+                                    <input type="checkbox" x-model="indicData[indicTooth].s">
                                     S (Seroso)
                                 </label>
                                 <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
-                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.indications_h">
+                                    <input type="checkbox" x-model="indicData[indicTooth].h">
                                     H (Hemorrágico)
                                 </label>
                                 <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
-                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.indications_p">
+                                    <input type="checkbox" x-model="indicData[indicTooth].p">
                                     P (Purulento)
                                 </label>
                             </div>
@@ -795,32 +818,36 @@ $lingualRows = [
                             <h4 class="font-medium text-sm text-gray-700 dark:text-gray-300 mb-2">Hallazgos</h4>
                             <div class="grid grid-cols-2 gap-2">
                                 <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
-                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.abrasion">
+                                    <input type="checkbox" x-model="indicData[indicTooth].f">
+                                    F (Fractura)
+                                </label>
+                                <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
+                                    <input type="checkbox" x-model="indicData[indicTooth].ab">
                                     AB (Abrasión)
                                 </label>
                                 <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
-                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.erosion">
+                                    <input type="checkbox" x-model="indicData[indicTooth].er">
                                     ER (Erosión)
                                 </label>
                                 <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
-                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.attrition">
+                                    <input type="checkbox" x-model="indicData[indicTooth].at">
                                     AT (Atrición)
                                 </label>
                                 <label class="flex items-center gap-2 text-sm text-gray-900 dark:text-white cursor-pointer">
-                                    <input type="checkbox" wire:model="measurements.{{ $selectedTooth }}.food_impaction">
+                                    <input type="checkbox" x-model="indicData[indicTooth].em">
                                     Empaq (Empaquetamiento)
                                 </label>
                             </div>
                         </div>
                     </div>
+                    </template>
                     <div class="flex justify-end p-4 border-t border-gray-200 dark:border-gray-700">
-                        <button type="button" wire:click="$set('selectedTooth', null)" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md transition-colors cursor-pointer">
+                        <button type="button" @click="closeIndic()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md transition-colors cursor-pointer">
                             Cerrar
                         </button>
                     </div>
                 </div>
             </div>
-            @endif
 
         </div>
     </div>

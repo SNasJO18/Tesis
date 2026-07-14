@@ -45,7 +45,7 @@ class Update extends Component
         
         $this->isStudent = $user && $user->hasRole('estudiante');
         $this->isTeacher = $user && $user->hasRole('profesor');
-        $this->isAdmin = $user && $user->hasRole('admin');
+        $this->isAdmin = $user && $user->hasRole('super-admin');
 
         $this->evaluation = is_numeric($evaluation) 
             ? Evaluation::findOrFail($evaluation) 

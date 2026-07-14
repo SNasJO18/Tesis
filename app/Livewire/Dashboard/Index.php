@@ -12,6 +12,7 @@ use App\Models\Periodontogram;
 use App\Models\PlaqueControl;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Carbon\Carbon;
 
 class Index extends Component
@@ -33,8 +34,8 @@ class Index extends Component
     public $recentSurgeries = [];
     public $recentTriages = [];
 
-    public $surgeriesByMonth = [];
-    public $patientsByGender = [];
+    public $patientsByMonth = [];
+    public $usersByRole = [];
     public $triageByTreatment = [];
     public $evaluationsAvg = 0;
 
@@ -49,11 +50,43 @@ class Index extends Component
         $this->userName = $user->name;
         $this->isStudent = $user->hasRole('estudiante');
         $this->isTeacher = $user->hasRole('profesor');
-        $this->isAdmin = $user->hasRole('super-admin') || $user->hasRole('admin');
+        $this->isAdmin = $user->hasRole('super-admin');
 
-        $this->loadStats();
-        $this->loadRecentActivity();
-        $this->loadChartData();
+        $this->loadCachedDashboard();
+    }
+
+    protected function loadCachedDashboard(): void
+    {
+        $data = Cache::remember('dashboard_' . Auth::id(), 300, function () {
+            $this->loadStats();
+            $this->loadRecentActivity();
+            $this->loadChartData();
+
+            return [
+                'totalPatients' => $this->totalPatients,
+                'totalSurgeries' => $this->totalSurgeries,
+                'totalTriages' => $this->totalTriages,
+                'totalEvaluations' => $this->totalEvaluations,
+                'totalRxImages' => $this->totalRxImages,
+                'totalPeriodontograms' => $this->totalPeriodontograms,
+                'totalPlaqueControls' => $this->totalPlaqueControls,
+                'totalUsers' => $this->totalUsers,
+                'pendingSurgeries' => $this->pendingSurgeries,
+                'pendingTriages' => $this->pendingTriages,
+                'pendingEvaluations' => $this->pendingEvaluations,
+                'recentPatients' => $this->recentPatients,
+                'recentSurgeries' => $this->recentSurgeries,
+                'recentTriages' => $this->recentTriages,
+                'patientsByMonth' => $this->patientsByMonth,
+                'usersByRole' => $this->usersByRole,
+                'triageByTreatment' => $this->triageByTreatment,
+                'evaluationsAvg' => $this->evaluationsAvg,
+            ];
+        });
+
+        foreach ($data as $key => $value) {
+            $this->$key = $value;
+        }
     }
 
     protected function loadStats()
@@ -160,23 +193,7 @@ class Index extends Component
     {
         $user = Auth::user();
 
-        // Surgeries by month (last 6 months)
-        $surgeryQuery = DentalSurgery::query();
-        if ($this->isTeacher) {
-            $surgeryQuery->where('teacher_user_id', $user->id);
-        } elseif ($this->isStudent) {
-            $surgeryQuery->where('student_user_id', $user->id);
-        }
-
-        $this->surgeriesByMonth = $surgeryQuery
-            ->where('created_at', '>=', Carbon::now()->subMonths(6))
-            ->selectRaw("strftime('%Y-%m', created_at) as month, COUNT(*) as total")
-            ->groupBy('month')
-            ->orderBy('month')
-            ->get()
-            ->toArray();
-
-        // Patients by gender
+        // Patients by month (last 6 months)
         $patientQuery = Patient::query();
         if ($this->isTeacher) {
             $patientQuery->where('teacher_user_id', $user->id);
@@ -184,11 +201,22 @@ class Index extends Component
             $patientQuery->where('student_user_id', $user->id);
         }
 
-        $this->patientsByGender = $patientQuery
-            ->selectRaw("CASE WHEN gender = 'M' THEN 'Masculino' WHEN gender = 'F' THEN 'Femenino' ELSE 'Otro' END as gender_label, COUNT(*) as total")
-            ->groupBy('gender_label')
+        $this->patientsByMonth = $patientQuery
+            ->where('created_at', '>=', Carbon::now()->subMonths(6))
+            ->selectRaw("strftime('%Y-%m', created_at) as month, COUNT(*) as total")
+            ->groupBy('month')
+            ->orderBy('month')
             ->get()
             ->toArray();
+
+        // Users by role (only for admin)
+        if ($this->isAdmin) {
+            $this->usersByRole = [
+                ['role_label' => 'Estudiantes', 'total' => User::role('estudiante')->count()],
+                ['role_label' => 'Profesores', 'total' => User::role('profesor')->count()],
+                ['role_label' => 'Admins', 'total' => User::role('super-admin')->count()],
+            ];
+        }
 
         // Triage by treatment type
         $triageQuery = Triage::query();

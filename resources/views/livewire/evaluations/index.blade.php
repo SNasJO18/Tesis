@@ -111,7 +111,7 @@
                                             {{ svg('emoji-magnifying-glass-tilted-left') }}
                                             </a>
                                             
-                                            @if(auth()->user()->hasRole('admin'))
+                                            @if(auth()->user()->hasRole('super-admin'))
                                                 <button wire:click="confirmEvaluationDeletion({{ $evaluation->id }})" 
                                                         class="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300"
                                                         title="Eliminar">

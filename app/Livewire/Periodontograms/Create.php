@@ -17,7 +17,6 @@ class Create extends Component
 
     public $pd_history;
     public $patient_dni;
-    public $classification_seibert;
     public $biotype_gingival;
     public $observations;
 
@@ -62,7 +61,6 @@ class Create extends Component
                     }
                 },
             ],
-            'classification_seibert' => 'nullable|in:Clase I,Clase II,Clase III',
             'biotype_gingival' => 'nullable|in:Delgado,Medio,Grueso',
             'observations' => 'nullable|string',
             'teacher_user_name' => $this->teacherValidationRule(),
@@ -129,7 +127,6 @@ class Create extends Component
                 'to_extract' => false,
                 'implant_type' => null,
                 'root_canal_status' => null,
-                'intraradicular_post' => false,
                 'indications' => null,
                 'indications_s' => false,
                 'indications_h' => false,
@@ -142,7 +139,6 @@ class Create extends Component
                 'attrition' => false,
                 'fracture' => false,
                 'food_impaction' => false,
-                'malposition' => null,
                 'furca' => null,
                 'seibert_class' => null,
                 'vestibular' => [
@@ -292,7 +288,6 @@ class Create extends Component
         $periodontogram = Periodontogram::create([
             'pd_history' => $this->pd_history,
             'patient_id' => $patient->id,
-            'classification_seibert' => $this->classification_seibert,
             'biotype_gingival' => $this->biotype_gingival,
             'observations' => $this->observations,
             'student_user_id' => $student->id,
@@ -326,7 +321,6 @@ class Create extends Component
                     'absent' => $data['absent'] ?? false,
                     'to_extract' => $data['to_extract'] ?? false,
                     'root_canal_status' => $data['root_canal_status'] ?? null,
-                    'intraradicular_post' => $data['intraradicular_post'] ?? false,
                     'indications' => implode(',', array_filter([
                         $data['indications_s'] ?? false ? 's' : null,
                         $data['indications_h'] ?? false ? 'h' : null,
@@ -338,7 +332,6 @@ class Create extends Component
                     'attrition' => $data['attrition'] ?? false,
                     'fracture' => $data['fracture'] ?? false,
                     'food_impaction' => $data['food_impaction'] ?? false,
-                    'malposition' => $data['malposition'] ?? null,
                     'furca' => $data['furca'] ?? null,
                     'seibert_class' => $data['seibert_class'] ?? null,
                     'vestibular' => $data['vestibular'],
