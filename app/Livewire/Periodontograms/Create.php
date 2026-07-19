@@ -340,7 +340,7 @@ class Create extends Component
             ]);
         }
 
-        session()->flash('message', 'Periodontograma creado exitosamente.');
+        session()->flash('message', 'Periodontodiagrama creado exitosamente.');
         return redirect()->route('periodontograms.index');
     }
 

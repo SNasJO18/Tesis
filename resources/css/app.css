@@ -23,16 +23,27 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    --color-dental-50: #faf5ff;
+    --color-dental-100: #f3e8ff;
+    --color-dental-200: #e9d5ff;
+    --color-dental-300: #d8b4fe;
+    --color-dental-400: #c084fc;
+    --color-dental-500: #a855f7;
+    --color-dental-600: #9333ea;
+    --color-dental-700: #7e22ce;
+    --color-dental-800: #6b21a8;
+    --color-dental-900: #581c87;
+
+    --color-accent: var(--color-dental-600);
+    --color-accent-content: var(--color-dental-600);
     --color-accent-foreground: var(--color-white);
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: var(--color-dental-400);
+        --color-accent-content: var(--color-dental-400);
+        --color-accent-foreground: var(--color-zinc-900);
     }
 }
 
@@ -68,4 +79,10 @@ select:focus[data-flux-control] {
 /* Remove white background from implant PNGs rendered inside SVG */
 svg image[href*="implantes"] {
     filter: url(#removeWhite);
+}
+
+/* Logo images in sidebar */
+.sidebar-logo img {
+    object-fit: contain;
+    max-height: 2rem;
 }

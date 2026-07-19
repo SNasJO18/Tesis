@@ -56,7 +56,7 @@ class Index extends Component
     {
         $user = Auth::user();
         if (!$user || !$user->hasRole('profesor') && !$user->hasRole('super-admin')) {
-            session()->flash('error', 'Solo los profesores pueden sellar registros.');
+            session()->flash('error', 'Solo los profesores y administradores pueden verificar registros.');
             return;
         }
 
@@ -66,8 +66,8 @@ class Index extends Component
         ]);
 
         session()->flash('message', $control->teacher_seal
-            ? 'Control sellado exitosamente.'
-            : 'Sello removido exitosamente.');
+            ? 'Control verificado exitosamente.'
+            : 'Verificación removida exitosamente.');
     }
 
     public function render()

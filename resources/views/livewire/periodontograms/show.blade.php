@@ -72,7 +72,7 @@ $indicDisplayData = collect($enrichedMeasurements)->map(fn($m) => [
     <div class="py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center mb-6">
-                <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Ver Periodontograma Digital</h1>
+                <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Ver Periodontodiagrama Digital</h1>
                 <a href="{{ route('periodontograms.index') }}" class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors">Atrás</a>
             </div>
 

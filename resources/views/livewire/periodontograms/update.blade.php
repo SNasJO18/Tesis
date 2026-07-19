@@ -103,7 +103,7 @@ $indicData = collect($measurements)->map(fn($m) => [
     <div class="py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center mb-6">
-                <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Editar Periodontograma Digital</h1>
+                <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Editar Periodontodiagrama Digital</h1>
                 <a href="{{ route('periodontograms.index') }}" class="px-4 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 transition-colors">Atrás</a>
             </div>
 
@@ -198,7 +198,7 @@ $indicData = collect($measurements)->map(fn($m) => [
                         <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" @click="showLegend = false"></div>
                         <div class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col">
                             <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Leyenda del Periodontograma</h3>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Leyenda del Periodontodiagrama</h3>
                                 <button type="button" @click="showLegend = false" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                 </button>
@@ -483,7 +483,7 @@ $indicData = collect($measurements)->map(fn($m) => [
                         <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" @click="showLegend = false"></div>
                         <div class="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[85vh] flex flex-col">
                             <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Leyenda del Periodontograma</h3>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Leyenda del Periodontodiagrama</h3>
                                 <button type="button" @click="showLegend = false" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 cursor-pointer">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                 </button>
@@ -766,7 +766,7 @@ $indicData = collect($measurements)->map(fn($m) => [
                 <div class="flex justify-end">
                     <button type="submit"
                             class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-                        Crear Periodontograma
+                        Crear Periodontodiagrama
                     </button>
                 </div>
             </form>

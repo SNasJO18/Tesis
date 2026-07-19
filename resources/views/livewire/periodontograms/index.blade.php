@@ -2,10 +2,10 @@
     <div class="py-6">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center mb-6">
-                <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Periodontogramas Digitales</h1>
+                <h1 class="text-2xl font-semibold text-gray-900 dark:text-white">Periodontodiagramas Digitales</h1>
                 <a href="{{ route('periodontograms.create') }}"
                    class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
-                    + Nuevo Periodontograma
+                    + Nuevo Periodontodiagrama
                 </a>
             </div>
 
@@ -45,7 +45,7 @@
                                     <td class="px-4 py-3">{{ $p->created_at->format('d/m/Y') }}</td>
                                     <td class="px-4 py-3 text-center">
                                         @if($p->teacher_seal)
-                                            <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Sellado</span>
+                                            <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Verificado</span>
                                         @else
                                             <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Pendiente</span>
                                         @endif
@@ -60,18 +60,23 @@
                                                 <button wire:click="confirmDelete({{ $p->id }})"
                                                         class="px-3 py-1 bg-red-100 text-red-700 rounded text-xs hover:bg-red-200">Eliminar</button>
                                             @endcan
-                                            @role('profesor')
+                                            @if(auth()->user()->hasRole('profesor') || auth()->user()->hasRole('super-admin'))
                                                 <button wire:click="toggleSeal({{ $p->id }})"
                                                         class="px-3 py-1 rounded text-xs {{ $p->teacher_seal ? 'bg-orange-100 text-orange-700 hover:bg-orange-200' : 'bg-green-100 text-green-700 hover:bg-green-200' }}">
-                                                    {{ $p->teacher_seal ? 'Quitar Sello' : 'Sellar' }}
+                                                    {{ $p->teacher_seal ? 'Quitar Verificación' : 'Verificar' }}
                                                 </button>
-                                            @endrole
+                                            @else
+                                                <button disabled
+                                                        class="px-3 py-1 rounded text-xs {{ $p->teacher_seal ? 'bg-green-50 text-green-400' : 'bg-gray-100 text-gray-400' }} cursor-not-allowed">
+                                                    {{ $p->teacher_seal ? 'Verificado' : 'Pendiente' }}
+                                                </button>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-4 py-6 text-center text-gray-500">No hay periodontogramas registrados.</td>
+                                    <td colspan="7" class="px-4 py-6 text-center text-gray-500">No hay periodontodiagramas registrados.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -89,7 +94,7 @@
         <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div class="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md mx-4">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Confirmar Eliminación</h3>
-                <p class="text-gray-600 dark:text-gray-400 mb-6">¿Está seguro de eliminar este periodontograma? Esta acción no se puede deshacer.</p>
+                <p class="text-gray-600 dark:text-gray-400 mb-6">¿Está seguro de eliminar este periodontodiagrama? Esta acción no se puede deshacer.</p>
                 <div class="flex justify-end gap-3">
                     <button wire:click="cancelDelete"
                             class="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300">Cancelar</button>

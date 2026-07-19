@@ -286,12 +286,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/plaque-controls/{plaqueControlId}', \App\Livewire\PlaqueControls\Show::class)->name('plaque-controls.show');
     Route::get('/plaque-controls/{plaqueControlId}/update', \App\Livewire\PlaqueControls\Update::class)->name('plaque-controls.update');
 
-    // Reports routes
-    Route::get('/reports', \App\Livewire\Reports\ReportIndex::class)->name('reports.index');
-    Route::get('/reports/patients', PatientReport::class)->name('reports.patients');
+// Reports routes
+Route::get('/reports', \App\Livewire\Reports\ReportIndex::class)->name('reports.index');
+Route::get('/reports/patients', PatientReport::class)->name('reports.patients');
 
-    Route::get('/reports/patients-filter', PatientFilter::class)->name('reports.patients-filter');
-    Route::get('/reports/patients-generate', [PatientsPdfController::class, 'generatePdf'])->name('reports.patients-generate');
+Route::get('/reports/patients-filter', PatientFilter::class)->name('reports.patients-filter');
+Route::get('/reports/patients-generate', [PatientsPdfController::class, 'generatePdf'])->name('reports.patients-generate');
+
+// Periodontal Report routes
+Route::get('/reports/periodontal', \App\Livewire\Reports\PeriodontalReportIndex::class)->name('reports.periodontal.index');
+Route::get('/reports/periodontal/{patient}', \App\Livewire\Reports\PeriodontalReportShow::class)->name('reports.periodontal.show');
+Route::get('/reports/periodontal/{patient}/pdf', [\App\Http\Controllers\PeriodontalPdfController::class, 'generatePdf'])->name('reports.periodontal.pdf');
     
 });
 

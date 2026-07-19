@@ -96,5 +96,7 @@ class DatabaseSeeder extends Seeder
         $estudiante->assignRole('estudiante');
 
         Patient::factory(5)->create();
+
+        $this->call(PeriodontalReportSeeder::class);
     }
 }

@@ -348,7 +348,7 @@ class Update extends Component
             ]);
         }
 
-        session()->flash('message', 'Periodontograma actualizado exitosamente.');
+        session()->flash('message', 'Periodontodiagrama actualizado exitosamente.');
         return redirect()->route('periodontograms.index');
     }
 

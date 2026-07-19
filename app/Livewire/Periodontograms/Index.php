@@ -48,7 +48,7 @@ class Index extends Component
     {
         $periodontogram = Periodontogram::findOrFail($id);
         $periodontogram->delete();
-        session()->flash('message', 'Periodontograma eliminado exitosamente.');
+        session()->flash('message', 'Periodontodiagrama eliminado exitosamente.');
         $this->confirmingDelete = null;
     }
 
@@ -56,7 +56,7 @@ class Index extends Component
     {
         $user = Auth::user();
         if (!$user || !$user->hasRole('profesor') && !$user->hasRole('super-admin')) {
-            session()->flash('error', 'Solo los profesores pueden sellar registros.');
+            session()->flash('error', 'Solo los profesores y administradores pueden verificar registros.');
             return;
         }
 
@@ -66,8 +66,8 @@ class Index extends Component
         ]);
 
         session()->flash('message', $periodontogram->teacher_seal
-            ? 'Periodontograma sellado exitosamente.'
-            : 'Sello removido exitosamente.');
+            ? 'Periodontodiagrama verificado exitosamente.'
+            : 'Verificación removida exitosamente.');
     }
 
     public function render()

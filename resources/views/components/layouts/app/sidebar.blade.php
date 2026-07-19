@@ -86,7 +86,7 @@
 <flux:navlist.item :href="route('periodontograms.index')" :current="request()->routeIs('periodontograms.*')" wire:navigate>
     <span class="inline-flex items-center gap-2">
         <span class="h-5 w-5">{{ svg('emoji-microscope') }}</span>
-       Periodontogramas Digitales
+       Periodontodiagrama
     </span>
 </flux:navlist.item>
 @endcan 

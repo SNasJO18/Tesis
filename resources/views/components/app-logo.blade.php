@@ -1,6 +1,5 @@
-<div class="flex aspect-square size-8 items-center justify-center rounded-md bg-accent-content text-accent-foreground">
-    <x-app-logo-icon class="size-5 fill-current text-white dark:text-black" />
-</div>
-<div class="ml-1 grid flex-1 text-left text-sm">
+<div x-data="{ get isDark() { return $flux?.appearance === 'dark' } }" class="flex items-center gap-2">
+    <img :src="isDark ? '/logos/unerg blanco fondo trans.png' : '/logos/unerg azul fondo trans.png'" alt="UNERG" class="h-8 w-auto">
     <span class="mb-0.5 truncate leading-none font-semibold">Odontologia</span>
+    <img :src="isDark ? '/logos/odonto blanco fondo trans.png' : '/logos/odonto azul fondo trans.png'" alt="Odontología" class="h-8 w-auto">
 </div>

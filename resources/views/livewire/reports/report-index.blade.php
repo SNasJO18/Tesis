@@ -30,13 +30,38 @@
                 </div>
             </div>
 
+            <!-- Reporte Periodontal -->
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg transition-transform hover:scale-[1.02]">
+                <div class="p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-teal-500 dark:bg-teal-600 rounded-md p-3">
+                            <div class="h-5 w-5">{{ svg('emoji-microscope') }}</div>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-lg font-medium text-gray-900 dark:text-white">Reporte Periodontal</h3>
+                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                                Analisis de periodontograma y control de placa O'Leary
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex space-x-2">
+                        <a href="{{ route('reports.periodontal.index') }}" class="inline-flex items-center px-4 py-2 bg-teal-600 dark:bg-teal-700 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-teal-700 dark:hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                            Ver Reporte
+                        </a>
+                    </div>
+                </div>
+            </div>
+
             <!-- Espacio para futuros reportes -->
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center">
                 <div class="p-6 text-center">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                     </svg>
-                    <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Proximamente, otros reportes serán disponibles aquí.</p>
+                    <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Proximamente, otros reportes estaran disponibles aqui.</p>
                 </div>
             </div>
         </div>

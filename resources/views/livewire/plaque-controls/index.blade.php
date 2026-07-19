@@ -53,7 +53,7 @@
                                     </td>
                                     <td class="px-4 py-3 text-center">
                                         @if($c->teacher_seal)
-                                            <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Sellado</span>
+                                            <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Verificado</span>
                                         @else
                                             <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">Pendiente</span>
                                         @endif
@@ -68,12 +68,17 @@
                                                 <button wire:click="confirmDelete({{ $c->id }})"
                                                         class="px-3 py-1 bg-red-100 text-red-700 rounded text-xs hover:bg-red-200">Eliminar</button>
                                             @endcan
-                                            @role('profesor')
+                                            @if(auth()->user()->hasRole('profesor') || auth()->user()->hasRole('super-admin'))
                                                 <button wire:click="toggleSeal({{ $c->id }})"
                                                         class="px-3 py-1 rounded text-xs {{ $c->teacher_seal ? 'bg-orange-100 text-orange-700 hover:bg-orange-200' : 'bg-green-100 text-green-700 hover:bg-green-200' }}">
-                                                    {{ $c->teacher_seal ? 'Quitar Sello' : 'Sellar' }}
+                                                    {{ $c->teacher_seal ? 'Quitar Verificación' : 'Verificar' }}
                                                 </button>
-                                            @endrole
+                                            @else
+                                                <button disabled
+                                                        class="px-3 py-1 rounded text-xs {{ $c->teacher_seal ? 'bg-green-50 text-green-400' : 'bg-gray-100 text-gray-400' }} cursor-not-allowed">
+                                                    {{ $c->teacher_seal ? 'Verificado' : 'Pendiente' }}
+                                                </button>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
